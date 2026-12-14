@@ -1,7 +1,8 @@
 #!/usr/bin/env julia
 """
 CLI entry point for the homoclinic-orbit, "in"-solution α(ω) pipeline --
-the Julia counterpart of `homoclinic/ComputeChomoclinicInMacAir.wls`.
+the Julia counterpart of `RWZSpectraRun` (homoclinic orbit, In) in
+`RWZSpectra_Mathematica`.
 
 Usage:
 
@@ -18,7 +19,7 @@ Usage:
                     `ClusterManagers.jl` instead -- see
                     `scripts/slurm_launch_example.sh` -- and set this to 0.
 
-Example (mirrors the `.wls` script's own worked example):
+Example:
 
     julia --project=. scripts/compute_homoclinic_in.jl 2 0.25 3 0.0005 . 4
 """

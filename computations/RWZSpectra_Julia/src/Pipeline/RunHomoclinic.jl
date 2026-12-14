@@ -94,8 +94,8 @@ end
 """
     mode_list(l)
 
-`[(l, l), (l, l-1), ..., (l, 1)]` -- the modes actually computed. Matches
-`ListModes` in the original scripts: `m = 0` and negative `m` are not
+`[(l, l), (l, l-1), ..., (l, 1)]` -- the modes actually computed. As in the
+Mathematica implementation, `m = 0` and negative `m` are not
 computed, relying on the (l,m) ↔ (l,-m) complex-conjugate symmetry of the
 source and on `m = 0` not contributing.
 """
@@ -149,17 +149,16 @@ positive/negative ω cutoffs via `find_threshold`, then evaluates
 active ω values, in chunks of `chunk_size`, writing and checkpointing each
 chunk to disk before moving on to the next. The final per-eccentricity
 CSV has columns `e,l,m,omega,ReC,ImC` where `(ReC,ImC)` is the *Fourier
-mode* `i·α(ω)/(ω - mΩs)` (matching the original `fourierChunk =
-I resultsChunk/(omegaChunk - m Ωs)` conversion), not α(ω) itself.
+mode* `i·α(ω)/(ω - mΩs)` (the convention of the stored spectra of
+Paper II), not α(ω) itself.
 
 Keyword arguments:
   * `chunk_size = 100` -- number of ω values computed per checkpoint chunk.
   * `order_of_magnitude_divisor = 1e12` -- the per-mode noise floor is
-    `abs(alpha_s(...)) / order_of_magnitude_divisor`, matching
-    `OrderOfMagnitudeIn = Abs[\\[Alpha]s[...]/10^12]`.
+    `abs(alpha_s(...)) / order_of_magnitude_divisor`.
   * `output_dir = "."` -- directory for the CSV/flag files.
   * `label = string(part)` -- distinguishes output/flag file names between
-    orbit types/parts (e.g. `"HomoIn"` vs `"HomoUp"` in the original scripts).
+    orbit types/parts (e.g. `"HomoIn"` vs `"HomoUp"` in the Mathematica implementation).
   * `modes = mode_list(l)` -- which `(l, m)` pairs to compute; defaults to
     every `m` from `l` down to `1`, but can be overridden (e.g. `[(l, m)]`)
     to restrict a run to a single mode without paying for the others.

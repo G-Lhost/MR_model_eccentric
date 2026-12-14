@@ -5,7 +5,7 @@ using RWZAlpha
     # Reference: wolframscript running the *actual* Sources/Kernels/Hp/
     # Integrandα/IntegrateWithLevinRule/IntegrateWithDoubleExponential/
     # Compute\[Alpha]In definitions transcribed verbatim from
-    # homoclinic/ComputeChomoclinicInMacAir.wls (not re-derived), at
+    # RWZSpectra_Mathematica/Packages/HomoclinicAlpha.wl (not re-derived), at
     # l=2, m=2, rs=5.2, MachinePrecision, OrderOfMagnitude=0.
 
     l, m, rs = 2, 2, 5.2
@@ -28,7 +28,7 @@ using RWZAlpha
         # lands at a small, plausible magnitude, not deep convergence: the
         # BigFloat retry ladder is expensive on exactly this kind of
         # far-from-resonance case (its own magnitude-based trigger would
-        # otherwise fire), and the production pipeline's own
+        # otherwise fire), and the pipeline's own
         # OrderOfMagnitude-based ω-threshold search (see
         # OmegaGrid.jl/Pipeline/) treats anything at this level as zero
         # long before reaching this frequency, so the retry's added cost

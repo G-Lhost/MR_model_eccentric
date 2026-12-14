@@ -4,7 +4,7 @@ BeginPackage["EccentricMergerRingdown`"]
 
 
 (* ::Title:: *)
-(*Merger-ringdown trajectory and waveform for eccentric EMRIs*)
+(*Merger-ringdown trajectory and waveform for eccentric mass-asymmetric binaries*)
 
 
 (* ::Text:: *)

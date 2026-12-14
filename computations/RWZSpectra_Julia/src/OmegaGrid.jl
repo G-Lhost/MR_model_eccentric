@@ -463,8 +463,8 @@ bisection phase stays sequential by nature -- each midpoint depends on the
 previous comparison -- and is also the cheap half (a handful of probes to
 reach the default `tol`).
 
-Unlike the reference pipeline's own `findThresholddicho`, probe calls here
-are not individually time-boxed (`TimeConstrained` in the original):
+Unlike the Mathematica implementation's own `findThresholddicho`, probe calls here
+are not individually time-boxed (`TimeConstrained` there):
 `compute_fn`'s own `max_precision` already bounds worst-case per-call cost.
 """
 function find_threshold_dichotomy(compute_fn, l, m, rs, sign_ω::Integer, invW, order_of_magnitude::Real, ω_cutoff::Real;

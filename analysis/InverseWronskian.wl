@@ -28,7 +28,8 @@ prec digits. It gives 0 at omega = 0 and keeps its values in memory.";
 
 $InverseWronskianDirectory::usage =
   "$InverseWronskianDirectory is the folder that holds the tables OneOver2iwAinData<l>.csv \
-(default: ../Main/Data/InverseWronskian, relative to the folder of this file, if it holds the tables; otherwise the folder InverseWronskian next to this file).";
+(default: the first folder that holds tables among InverseWronskian next to this file, \
+../computations/RWZSpectra_Mathematica/Data/InverseWronskian and ../RWZSpectra_Mathematica/Data/InverseWronskian).";
 
 ClearInverseWronskianCache::usage =
   "ClearInverseWronskianCache[] removes the tables and the values of 1/W kept in memory.";
@@ -42,10 +43,14 @@ Begin["`Private`"];
 
 $here = If[StringQ[$InputFileName] && $InputFileName =!= "", DirectoryName[$InputFileName], Directory[]];
 
-(* Main/Data/InverseWronskian when Main is next to this folder and holds the tables, otherwise the
-   folder InverseWronskian next to this file. *)
-$InverseWronskianDirectory = With[{main = FileNameJoin[{ParentDirectory[$here], "Main", "Data", "InverseWronskian"}]},
-   If[FileNames["OneOver2iwAinData*.csv", main] =!= {}, main, FileNameJoin[{$here, "InverseWronskian"}]]];
+(* The first of these folders that holds tables: InverseWronskian next to this file, then the folder
+   Data/InverseWronskian of RWZSpectra_Mathematica (../computations/RWZSpectra_Mathematica in the code
+   repository, or ../RWZSpectra_Mathematica). If none holds tables, InverseWronskian next to this file. *)
+$InverseWronskianDirectory = With[{dirs = {
+     FileNameJoin[{$here, "InverseWronskian"}],
+     FileNameJoin[{ParentDirectory[$here], "computations", "RWZSpectra_Mathematica", "Data", "InverseWronskian"}],
+     FileNameJoin[{ParentDirectory[$here], "RWZSpectra_Mathematica", "Data", "InverseWronskian"}]}},
+   SelectFirst[dirs, FileNames["OneOver2iwAinData*.csv", #] =!= {} &, First[dirs]]];
 
 
 (* ::Section:: *)

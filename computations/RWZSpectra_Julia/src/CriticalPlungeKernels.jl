@@ -24,10 +24,10 @@ directly from the already-implemented, already-validated non-rescaled
 `Aodd`/`Aeven`/`Bodd`/`Beven` (and their `ForwardDiff`-based derivatives)
 in `Sources/HomoclinicSources.jl`, evaluated at `sr = 1` (always, for the
 critical-plunge orbit -- see `Trajectories/CriticalPlunge.jl`). Confirmed
-by direct algebraic comparison against the reference pipeline's own
+by direct algebraic comparison against the Mathematica implementation's own
 `Boddres`/`Bevenres`/etc. definitions to be exactly this rescaling of the
 non-rescaled source terms, not an independent formula -- avoiding
-transcribing several of the reference pipeline's messiest closed-form
+transcribing several of the Mathematica implementation's messiest closed-form
 expressions (`DAevenres` in particular runs to many nested terms) by hand.
 """
 

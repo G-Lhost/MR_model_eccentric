@@ -27,7 +27,7 @@ Usage:
   * `MAX_PRECISION` -- ceiling for the `BigFloat` retry ladder (default
                         `60`). Most points never reach this ladder at all
                         -- a fast `Double64` tier is tried first -- but see
-                        the README's "Known limitations"/"Cost" sections
+                        the README's "Known limitations" section
                         before raising this for a wide ω_cutoff/fine Δω
                         grid, and remember this multiplies across every
                         `m` computed here.

@@ -27,8 +27,8 @@ light-ring `r = 3M` rather than apoapsis -- those are ported fresh below,
 each as two branches (`rs < 6` and the `rs = 6` ISCO limit): the `rs < 6`
 formulas contain `1/(rs-6)`-type factors that are only removable
 singularities in the limit `rs -> 6`, not algebraically continuous with
-the ISCO branch's own (`rs`-independent) closed form, so the reference
-pipeline gives the ISCO limit as a separate formula rather than a limiting
+the ISCO branch's own (`rs`-independent) closed form, so the Mathematica
+implementation gives the ISCO limit as a separate formula rather than a limiting
 case of the general one, and this file does the same.
 """
 
@@ -64,7 +64,7 @@ from the shared underlying radial quadrature), shifted by an additive
 constant `t0(rs)` so that `t_p = 0` at the light-ring rather than at
 apoapsis (the homoclinic convention). At the ISCO limit (`rs = 6`), an
 independent closed form applies instead, written here in an already
-real-valued rearrangement of the reference pipeline's own formula: that
+real-valued rearrangement of the Mathematica implementation's own formula: that
 formula's literal `Sqrt[rp/(rp-6)]` is the square root of a negative real
 (`rp < 6` throughout the physical domain), evaluating in the complex
 plane to `i·sqrt(rp/(6-rp))`, which combines with its own `18i` prefactor

@@ -7,7 +7,7 @@
      the rows  e, l, m, omega, ReC, ImC  for m = l, ..., 1, where C(omega) = i alpha(omega)/(omega - m Omega_star).
      omega, ReC and ImC are written in InputForm (exact omega, full precision for C).
      File names: Modes<In|Up><l>e0<Round[10^5 e]><Homo|Critical>.csv, e.g. ModesIn2e010000Homo.csv
-     for the homoclinic orbit, l = 2, e = 1/10. The writers are those of the production scripts.
+     for the homoclinic orbit, l = 2, e = 1/10.
 *)
 
 BeginPackage["SpectrumIO`"];

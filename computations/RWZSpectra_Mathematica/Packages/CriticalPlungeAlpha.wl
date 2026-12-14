@@ -9,8 +9,7 @@
      e = 0 (rs = 6) is the plunge from the ISCO. Units G = c = M = 1.
      The orbit reaches the horizon, so the rescaled homogeneous solutions and sources are used
      (Ares = A/(rp-2)^2, Bres = B/(rp-2)^3); only the In solution is needed.
-     The definitions are those of the production script ComputeCritical.wls; the public
-     functions are defined at the end.
+     The public functions are defined at the end.
 *)
 
 BeginPackage["CriticalPlungeAlpha`", {"HSCSolverHomogeneousRWZ`", "InverseWronskian`"}];
@@ -511,7 +510,7 @@ CriticalPlungeAlphaIn[l_, m_, rs_, omega_, precision_, invW_, orderOfMagnitude_,
 CriticalPlungeAlphaResonant[l_, m_, rs_] := \[Alpha]s[l, m, rs, "In", "plunge"];
 
 (* findThresholddicho reads the frequency cutoff, the working precision and the inverse Wronskian
-   from \[Omega]Cutoff, defaultprecision and inverseWronskian, as in the production script. *)
+   from \[Omega]Cutoff, defaultprecision and inverseWronskian. *)
 CriticalPlungeThreshold[l_, m_, rs_, sign_, orderOfMagnitude_, omegaCut_, precision_, invW_] :=
   Block[{\[Omega]Cutoff = omegaCut, defaultprecision = precision, inverseWronskian = invW},
     findThresholddicho[l, m, rs, sign, Compute\[Alpha]In, orderOfMagnitude]];

@@ -100,7 +100,7 @@ with the reference implementation), and that has real costs:
   * The series coefficients grow with it -- `~1e40` in the first case
     against `~3e305` in the second, i.e. right at `Float64`'s ceiling.
     That is what made the `(i-1)·cᵢ` products in `series_infinity_functions`
-    overflow to `Inf` and abort a production run (`l=5, m=5`, small `ω`);
+    overflow to `Inf` and abort a long run (`l=5, m=5`, small `ω`);
     the evaluation there is now written to avoid forming those products,
     but operating that close to the exponent limit is worth avoiding at
     the source too.

@@ -9,9 +9,7 @@
      ra = 2 rs/(rs-4) the apastron. The orbit has an outgoing branch (sr = +1, rp from rs to ra)
      and an ingoing branch (sr = -1); t_p = phi_p = 0 at apastron. Units G = c = M = 1.
      The homogeneous solutions are not rescaled: the orbit stays away from the horizon.
-     The definitions are those of the production scripts ComputeChomoclinicIn.wls (alpha^In)
-     and ComputeChomoclinicUp.wls (alpha^Up), with the radial integral split at
-     rmid = Min[rs+1/10, ra] as in Paper II (rmid = rs+1/10 for every e > 0.0083).
+     The radial integral is split at rmid = Min[rs+1/10, ra] as in Paper II (rmid = rs+1/10 for every e > 0.0083).
      The public functions are defined at the end.
 *)
 
@@ -473,7 +471,7 @@ HomoclinicAlphaUp[l_, m_, rs_, omega_, precision_, invW_, orderOfMagnitude_, ome
 HomoclinicAlphaResonant[l_, m_, rs_, radiation : "In" | "Up"] := \[Alpha]s[l, m, rs, radiation, "homoclinic"];
 
 (* findThreshold reads the frequency cutoff, the working precision and the inverse Wronskian
-   from \[Omega]Cutoff, defaultprecision and inverseWronskian, as in the production scripts. *)
+   from \[Omega]Cutoff, defaultprecision and inverseWronskian. *)
 HomoclinicThreshold[l_, m_, rs_, sign_, radiation : "In" | "Up", orderOfMagnitude_, omegaCut_, precision_, invW_] :=
   Block[{\[Omega]Cutoff = omegaCut, defaultprecision = precision, inverseWronskian = invW},
     findThreshold[l, m, rs, sign, If[radiation === "In", Compute\[Alpha]In, Compute\[Alpha]Up], orderOfMagnitude]];

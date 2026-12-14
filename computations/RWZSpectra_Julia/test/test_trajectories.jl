@@ -7,7 +7,7 @@ using RWZAlpha
     @test ra ≈ 8.666666666666666 atol = 1e-13
 
     # Reference values from wolframscript (literal transcription of
-    # g/λp/tp/φp/Upp/Ωp/φ0 from ComputeChomoclinicInMacAir.wls).
+    # g/λp/tp/φp/Upp/Ωp/φ0 from RWZSpectra_Mathematica/Packages/HomoclinicAlpha.wl).
     cases = [
         # (rp, sr, rpdot, tp, phip, lambdap, Omega, Upp)
         (5.5, 1, 0.00901621782358796671916420855393269933, -154.12830903407181228818804479820826301894,

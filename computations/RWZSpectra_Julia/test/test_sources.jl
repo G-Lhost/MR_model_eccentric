@@ -4,7 +4,7 @@ using RWZAlpha
 @testset "HomoclinicSources" begin
     # Reference values from wolframscript (literal transcription of
     # Bodd/Beven/Aodd/Aeven/DBodd/DBeven/DAodd/DAeven from
-    # homoclinic/ComputeChomoclinicInMacAir.wls). DAodd/DAeven/DBodd/DBeven
+    # RWZSpectra_Mathematica/Packages/HomoclinicAlpha.wl). DAodd/DAeven/DBodd/DBeven
     # are computed here by automatic differentiation (see
     # src/Sources/HomoclinicSources.jl) rather than transcribed, so this
     # also validates that AD matches Wolfram's hand-derived closed forms.

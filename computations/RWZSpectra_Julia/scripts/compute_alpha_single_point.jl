@@ -30,7 +30,7 @@ Usage:
                            `40` costs on the order of tens of minutes with
                            `Vern9` -- see the README's "Known limitations".
   * `START_PRECISION`  -- first rung's target precision (default `30`,
-                           matching the original Wolfram pipeline's own
+                           matching the Mathematica implementation's own
                            `defaultprecision`).
 
 Prints progress for the Float64 pass and every `BigFloat` retry rung (each

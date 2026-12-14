@@ -38,7 +38,7 @@ final per-eccentricity CSV has columns `e,l,m,omega,ReC,ImC` where
 reference (`chunk_size`, `order_of_magnitude_divisor`, `output_dir`,
 `modes`, `modes_label`, `compute_kwargs`, `recycle_workers` all behave
 identically here; `label` defaults to `"Critical"`, matching the
-reference pipeline's own filename suffix for this orbit).
+Mathematica implementation's own filename suffix for this orbit).
 """
 function run_compute_alpha_critical_plunge(l::Integer, eccs, ω_cutoff::Real, ω_spacing::Real;
     chunk_size::Integer=100, order_of_magnitude_divisor::Real=1e12,

@@ -24,18 +24,17 @@ Usage:
   * `OMEGA_CUTOFF` -- maximum |ω| to tabulate, same exact-value syntax.
   * `DELTA_OMEGA`  -- ω grid spacing, same exact-value syntax.
   * `MIN_PRECISION` -- first rung's target precision for the `BigFloat`
-                        retry ladder (default `30`, matching the original
-                        Wolfram pipeline's `defaultprecision`).
+                        retry ladder (default `30`, matching the Mathematica
+                        implementation's `defaultprecision`).
   * `MAX_PRECISION` -- ceiling for the retry ladder (default `60`, the
-                        original Wolfram pipeline's own `maxprecision` for
+                        Mathematica implementation's own `maxprecision` for
                         "In"). Each rung beyond `40` costs on the order of
                         tens of minutes *per ω point* with `Vern9` for
                         genuinely far-from-resonance frequencies -- see the
                         README's "Known limitations" before raising this
                         for a wide ω_cutoff/fine Δω grid.
   * `ORDER_OF_MAGNITUDE_DIVISOR` -- per-mode noise floor divisor (default
-                        `1e12`, matching `OrderOfMagnitudeIn` in the
-                        original scripts): the noise floor used by
+                        `1e12`): the noise floor used by
                         `find_threshold` to decide where α(ω) has decayed
                         far enough from resonance to stop being tabulated
                         is `abs(alpha_s(...)) / ORDER_OF_MAGNITUDE_DIVISOR`.
@@ -77,7 +76,7 @@ module docstring) -- `MAX_PRECISION` above `40` mainly matters for the
 even `Double64` can't be trusted; those still cost tens of seconds to a
 few minutes per rung. A run across a wide ω_cutoff/fine Δω grid should
 still budget for this minority and, ideally, use several `N_WORKERS` --
-see the README's "Known limitations"/"Cost" sections for measured numbers
+see the README's "Known limitations" section for measured numbers
 from a 97-point reference comparison.
 
 Example:

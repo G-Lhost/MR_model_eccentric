@@ -21,7 +21,7 @@
                          defaults, the default is output_dw<dw>_N<Nhomoclinic>-<Nplunge>, e.g. output_dw1-1000_N21-12,
                          so that the spectra of different settings never share a folder (a folder that already
                          holds a finished spectrum is not recomputed)
-     tables=/path        folder of the tables OneOver2iwAinData<l>.csv (default: Main/Data/InverseWronskian)
+     tables=/path        folder of the tables OneOver2iwAinData<l>.csv (default: Data/InverseWronskian)
      parallel=True       distribute the frequencies over subkernels
      kernels=8           number of subkernels
      reference=/path     folder that holds Freq_data_homoclinic/ and Freq_data_critical/ (the spectra of

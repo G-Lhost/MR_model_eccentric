@@ -11,7 +11,7 @@ Identical in structure to `compute_homoclinic_in_single_mode.jl`, with
 `part = :Up` in place of `:In` (i.e. `regge_wheeler_up`/`zerilli_up`, the
 solution built outward from `rs` rather than inward from the horizon --
 see `_homogeneous_solution` in `AlphaHomoclinic.jl`) and `MAX_PRECISION`
-defaulting to `80` rather than `60`, matching the reference pipeline's own
+defaulting to `80` rather than `60`, matching the Mathematica implementation's own
 `maxprecision` for `ComputeαUp`.
 
 Usage:
@@ -25,10 +25,10 @@ Usage:
   * `OMEGA_CUTOFF` -- maximum |ω| to tabulate, same exact-value syntax.
   * `DELTA_OMEGA`  -- ω grid spacing, same exact-value syntax.
   * `MIN_PRECISION` -- first rung's target precision for the `BigFloat`
-                        retry ladder (default `30`, matching the reference
-                        pipeline's `defaultprecision`).
+                        retry ladder (default `30`, matching the Mathematica
+                        implementation's `defaultprecision`).
   * `MAX_PRECISION` -- ceiling for the retry ladder (default `80`, the
-                        reference pipeline's own `maxprecision` for "Up").
+                        Mathematica implementation's own `maxprecision` for "Up").
                         Each rung beyond `40` costs on the order of tens of
                         minutes *per ω point* with `Vern9` for genuinely
                         far-from-resonance frequencies -- see the README's
@@ -36,7 +36,7 @@ Usage:
                         ω_cutoff/fine Δω grid.
   * `ORDER_OF_MAGNITUDE_DIVISOR` -- per-mode noise floor divisor (default
                         `1e12`, matching `OrderOfMagnitudeUp` in the
-                        reference pipeline): the noise floor used by
+                        Mathematica implementation): the noise floor used by
                         `find_threshold` to decide where α(ω) has decayed
                         far enough from resonance to stop being tabulated
                         is `abs(alpha_s(...)) / ORDER_OF_MAGNITUDE_DIVISOR`.

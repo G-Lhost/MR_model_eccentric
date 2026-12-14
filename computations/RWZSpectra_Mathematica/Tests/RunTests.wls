@@ -1,7 +1,7 @@
 #!/usr/bin/env wolframscript
 (* ::Package:: *)
 
-(* Tests of the Main project against the spectra of the production runs.
+(* Tests of RWZSpectra against the stored spectra of Paper II.
    reference_values.m holds rows of the stored files ModesIn2e010000Critical.csv,
    ModesIn2e010000Homo.csv and ModesUp2e010000Homo.csv (l = 2, e = 1/10).
 

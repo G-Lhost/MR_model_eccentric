@@ -28,7 +28,7 @@ prec digits. It gives 0 at omega = 0 and keeps its values in memory.";
 
 $InverseWronskianDirectory::usage =
   "$InverseWronskianDirectory is the folder that holds the tables OneOver2iwAinData<l>.csv \
-(default: Main/Data/InverseWronskian).";
+(default: the folder Data/InverseWronskian next to Packages).";
 
 ClearInverseWronskianCache::usage =
   "ClearInverseWronskianCache[] removes the tables and the values of 1/W kept in memory.";

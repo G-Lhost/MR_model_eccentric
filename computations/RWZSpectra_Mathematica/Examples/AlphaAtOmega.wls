@@ -9,7 +9,7 @@
      l=2  m=2                    mode (default 2, 2)
      e=1/10                      eccentricity, as an exact number
      "omega={1/4,1/2}"           one frequency or a list, as exact numbers (default 1/4)
-     tables=/path                folder of the tables OneOver2iwAinData<l>.csv (default: Main/Data/InverseWronskian)
+     tables=/path                folder of the tables OneOver2iwAinData<l>.csv (default: Data/InverseWronskian)
      precision=30                starting working precision
      reference=/path             folder that holds Freq_data_homoclinic/ and Freq_data_critical/: C(omega) is
                                  also read from the stored spectrum when omega is on its grid (step 1/2000)

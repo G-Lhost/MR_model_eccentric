@@ -15,13 +15,13 @@ component `Rp` is identically zero by construction -- see
 (the unstable circular orbit) and `2M` (the horizon) -- traversed from
 `rs` down to `2M`, matching the direction the particle actually falls (see
 `_integrate_critical_plunge`'s docstring for why the *direction* of this
-integral, not just its endpoints, has to match the reference pipeline).
+integral, not just its endpoints, has to match the Mathematica implementation).
 `regge_wheeler_in_rescaled`/`zerilli_in_rescaled`'s returned `ψ, dψ`
 callables are already smooth and finite across that entire domain by
 construction (they switch to the analytic horizon Frobenius series below
 their own ODE/series matching radius, valid all the way to the horizon)
 -- so a *single* adaptive Gauss-Kronrod quadrature call covers the whole
-domain, replacing the reference pipeline's six-piece Levin/
+domain, replacing the Mathematica implementation's six-piece Levin/
 DoubleExponential cascade (itself needed there mainly to keep each piece's
 `WorkingPrecision` request cheap, not because the integrand actually has
 internal boundaries).
@@ -150,7 +150,7 @@ is `quadgk`'s own absolute error estimate divided by `|val|` -- used by
 between-branch cancellation ratio (see this file's module docstring).
 
 Integration direction matters here and is easy to get backwards: the
-reference pipeline's own `NIntegrate[intC[rp],{rp,r1,r2},...]` calls for
+Mathematica implementation's own `NIntegrate[intC[rp],{rp,r1,r2},...]` calls for
 this orbit all have `r1 > r2` (e.g. `{rp,rs,4}`, `{rp,4,3}`, down to
 `{rp,rin,2}` -- always the larger bound first), which computes
 `∫_{r1}^{r2} = -∫_{r2}^{r1}`, i.e. the *negative* of the naively-expected
@@ -179,7 +179,7 @@ requesting `rtol` from `1e-6` down to `1e-13` returned bit-identical
 `BigFloat` re-evaluation of the same point found the true relative error
 was actually closer to `1e-3`, three orders of magnitude worse than
 `quadgk`'s own reported estimate. `5999/1000`, the threshold below, is not
-an arbitrary round number: it is the reference pipeline's own empirically-
+an arbitrary round number: it is the Mathematica implementation's own empirically-
 chosen cutoff for switching to a finer near-`rs` treatment (its own
 `Compute\\[Alpha]In` branches on exactly this value) -- reused here as
 independent confirmation that this acceleration is concentrated close
@@ -423,7 +423,7 @@ end
 
 The critical-plunge orbit's homogeneous solution: always the *rescaled*
 "in" solution (`regge_wheeler_in_rescaled`/`zerilli_in_rescaled`),
-evaluated out to `r1g = 6M` (matching `r0In` in the reference pipeline).
+evaluated out to `r1g = 6M` (matching `r0In` in the Mathematica implementation).
 `kwargs` are passed through to the solver (e.g. tighter tolerances for the
 extended-precision retry below).
 """

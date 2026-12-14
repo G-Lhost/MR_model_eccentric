@@ -4,8 +4,8 @@
 #
 # Distributed.jl workers are launched via ClusterManagers.jl's
 # SlurmManager, which reads the Slurm environment (SLURM_NTASKS etc.) and
-# starts one Julia worker process per task through `srun`. This replaces
-# the original scripts' `LaunchKernels[]` (which only ever launched local
+# starts one Julia worker process per task through `srun`. This plays the role of
+# Mathematica's `LaunchKernels[]` (which only ever launched local
 # kernels on a single machine -- multi-node support there would have
 # needed Mathematica's separate, license-gated gridMathematica product).
 #

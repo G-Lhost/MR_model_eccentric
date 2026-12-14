@@ -63,7 +63,7 @@ precisely so the extended-precision retry ladder has something exact to
 re-derive from (see the IMPORTANT note in `AlphaHomoclinic.jl`'s module
 docstring); writing `0.13600000000000001` into the CSV would discard that
 exactness at the last step, leaving downstream consumers unable to
-reconstruct which grid point a row belongs to. The reference pipeline
+reconstruct which grid point a row belongs to. The Mathematica implementation
 writes this column the same way, so its own outputs and this package's are
 directly diffable.
 """
@@ -77,7 +77,7 @@ format_exact_csv(ω) = string(float(ω))
 
 Renders the eccentricity for the CSV's `e` column in plain decimal
 notation (`0.00001`), never scientific (`1.0e-5`) -- matching how the
-reference pipeline writes the same column, so its files and this
+Mathematica implementation writes the same column, so its files and this
 package's stay directly comparable. Falls back to Julia's default
 representation for magnitudes too small to survive fixed-point
 formatting.
@@ -97,8 +97,8 @@ end
 """
     format_wolfram_real(x)
 
-Renders a real number in the `*^` exponent notation used by the reference
-pipeline's CSV export (`-1.0934643250398413*^-13`), with exact zero as a
+Renders a real number in the `*^` exponent notation used by the Mathematica
+implementation's CSV export (`-1.0934643250398413*^-13`), with exact zero as a
 bare `0`. `parse_wolfram_real` in `WronskianData.jl` is the inverse, so
 files written here round-trip through this package's own reader.
 """

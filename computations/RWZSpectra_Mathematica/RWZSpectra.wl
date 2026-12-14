@@ -3,7 +3,7 @@
 (* :Title: RWZSpectra *)
 (* :Context: RWZSpectra` *)
 (* :Summary:
-     Entry point of the Main project. Computes the Fourier amplitudes alpha_lm(omega) and the
+     Entry point of RWZSpectra. Computes the Fourier amplitudes alpha_lm(omega) and the
      spectra C_lm(omega) = i alpha_lm(omega)/(omega - m Omega_star) of the Regge-Wheeler-Zerilli
      master functions sourced by a particle on a separatrix geodesic of Schwarzschild (Paper II):
        orbit = "homoclinic"   homoclinic orbit, radiation "In" (infinity) or "Up" (horizon);
@@ -11,7 +11,7 @@
      The eccentricity e fixes the unstable circular orbit r_star = (6+2e)/(1+e) and its frequency
      Omega_star = r_star^(-3/2). Units G = c = M = 1. Give e and omega as exact numbers.
    :Usage:
-     Get["/path/to/Main/RWZSpectra.wl"]
+     Get["/path/to/RWZSpectra_Mathematica/RWZSpectra.wl"]
      RWZAlpha["homoclinic", "In", 2, 2, 1/10, 1/4]
      RWZSpectrum["plunge", "In", 2, 2, 1/10, "OmegaRange" -> {1/4, 1/2}]
      RWZSpectraRun["homoclinic", "In", 2, {1/10, 1/4}, "OutputDirectory" -> "results", "Parallel" -> True]
@@ -38,8 +38,8 @@ RWZAlphaResonant::usage =
 
 RWZFrequencyThresholds::usage =
   "RWZFrequencyThresholds[orbit, radiation, l, m, e] gives {omega_-, omega_+}, the frequencies beyond which \
-|alpha(omega)| falls below |alpha_resonant|/10^n, with n = \"OrderOfMagnitudeExponent\". The search uses the method \
-of the production runs: linear scan for the homoclinic orbit, bracketing and bisection for the plunge.";
+|alpha(omega)| falls below |alpha_resonant|/10^n, with n = \"OrderOfMagnitudeExponent\". The search uses a linear \
+scan for the homoclinic orbit, and bracketing and bisection for the plunge.";
 
 RWZSpectrum::usage =
   "RWZSpectrum[orbit, radiation, l, m, e] gives the spectrum {{omega, C(omega)}, ...}, with omega in increasing order, \
@@ -71,7 +71,7 @@ $packagesDirectory = FileNameJoin[{DirectoryName[$InputFileName], "Packages"}];
 RWZSeparatrixRadius[e_] := (6 + 2 e)/(1 + e);
 RWZOmegaStar[e_] := RWZSeparatrixRadius[e]^(-3/2);
 
-(* Production settings of Paper II *)
+(* Default settings: those of the spectra of Paper II *)
 defaultOmegaCut["homoclinic"] = 3;
 defaultOmegaCut["plunge"] = 4;
 defaultExponent["homoclinic"] = 21;
@@ -141,7 +141,7 @@ thresholds["plunge", _, l_, m_, rs_, ord_, wcut_, prec_, invW_] :=
   {CriticalPlungeThreshold[l, m, rs, -1, ord, wcut, prec, invW],
    CriticalPlungeThreshold[l, m, rs, 1, ord, wcut, prec, invW]};
 
-(* Two-sided grid of the production runs, then the frequencies between the thresholds in increasing order *)
+(* Two-sided grid, then the frequencies between the thresholds in increasing order *)
 omegaGrid[wcut_, dw_] := Join[Range[0, wcut, dw], Reverse[Range[-wcut, -dw, dw]]];
 
 activeOmegas[grid_List, {neg_, pos_}] :=
@@ -177,7 +177,7 @@ modeSetup[orbit_, radiation_, l_, m_, e_, opts_List] := Module[{o, rs, invW, wcu
    If[MatchQ[range, {_, _}], omegas = Select[omegas, range[[1]] <= # <= range[[2]] &]];
    <|"rs" -> rs, "OmegaStar" -> rs^(-3/2), "InverseWronskian" -> invW, "Precision" -> prec,
     "Thresholds" -> thr, "Omegas" -> omegas,
-    (* truncation passed to the amplitude inside the band, as in the production runs *)
+    (* truncation passed to the amplitude inside the band *)
     "Cut" -> If[orbit === "plunge", ord/10^100, 0]|>];
 
 (* Parallel kernels: same packages as the master kernel; the inverse Wronskian is shared as sharedInvW. *)
@@ -195,7 +195,7 @@ restartKernels[t_] := Module[{n = $KernelCount},
    CloseKernels[];
    setupKernels[n, t]];
 
-(* alpha on the active frequencies of one chunk, with the thresholds and truncation of the production runs *)
+(* alpha on the active frequencies of one chunk, with the band thresholds and the truncation *)
 alphaChunk[fn_, s_Association, l_, m_, ws_List, parallelQ_] :=
   With[{rs = s["rs"], prec = s["Precision"], cut = s["Cut"], neg = s["Thresholds"][[1]], pos = s["Thresholds"][[2]],
     invW = s["InverseWronskian"]},

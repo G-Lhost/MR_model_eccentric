@@ -1,9 +1,7 @@
 #!/usr/bin/env julia
 """
 CLI entry point for the homoclinic-orbit, "in"-solution α(ω) pipeline,
-computing *every* `m` from `l` down to `1` for a given `l` -- mirroring
-what `homoclinic/ComputeChomoclinicInMacAir.wls` itself does (`ListModes`
-loops over all `m` for the requested `l`; `m = 0` and negative `m` are not
+computing *every* `m` from `l` down to `1` for a given `l` (`m = 0` and negative `m` are not
 computed, relying on the `(l,m) ↔ (l,-m)` complex-conjugate symmetry of
 the source and on `m = 0` not contributing -- see `mode_list` in
 `RunHomoclinic.jl`) -- and built from *exact*-rational eccentricity/ω-grid
@@ -28,10 +26,10 @@ Usage:
   * `OMEGA_CUTOFF` -- maximum |ω| to tabulate, same exact-value syntax.
   * `DELTA_OMEGA`  -- ω grid spacing, same exact-value syntax.
   * `MIN_PRECISION` -- first rung's target precision for the `BigFloat`
-                        retry ladder (default `30`, matching the original
-                        Wolfram pipeline's `defaultprecision`).
+                        retry ladder (default `30`, matching the Mathematica
+                        implementation's `defaultprecision`).
   * `MAX_PRECISION` -- ceiling for the `BigFloat` retry ladder (default
-                        `60`, the original Wolfram pipeline's own
+                        `60`, the Mathematica implementation's own
                         `maxprecision` for "In"). Most points never reach
                         this ladder at all -- a fast `Double64` tier is
                         tried first (see `AlphaHomoclinic.jl`'s module
@@ -39,12 +37,11 @@ Usage:
                         with deep enough cancellation that `Double64` can't
                         be trusted still cost tens of seconds to a few
                         minutes per rung beyond `40`; see the README's
-                        "Known limitations"/"Cost" sections before raising
+                        "Known limitations" section before raising
                         this for a wide ω_cutoff/fine Δω grid, and remember
                         this multiplies across every `m` computed here.
   * `ORDER_OF_MAGNITUDE_DIVISOR` -- per-mode noise floor divisor (default
-                        `1e12`, matching `OrderOfMagnitudeIn` in the
-                        original scripts): the noise floor used by
+                        `1e12`): the noise floor used by
                         `find_threshold` to decide where α(ω) has decayed
                         far enough from resonance to stop being tabulated
                         is `abs(alpha_s(...)) / ORDER_OF_MAGNITUDE_DIVISOR`
