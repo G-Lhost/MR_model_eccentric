@@ -1,0 +1,2527 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    100708,       2517]
+NotebookOptionsPosition[     93170,       2398]
+NotebookOutlinePosition[     93560,       2414]
+CellTagsIndexPosition[     93517,       2411]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData["Quit"], "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"0a3f2611-302f-435c-9259-87350a129da9"],
+
+Cell[BoxData[
+ RowBox[{"<<", "MaTeX`"}]], "Code",
+ CellLabel->"In[1]:=",ExpressionUUID->"147c35fd-7cdb-44b3-84d2-1b575b8fecb1"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Convergence of the waveforms in \[CapitalDelta]\[Omega] and N: figures of \
+Paper II\
+\>", "Title",ExpressionUUID->"71697980-87a3-4353-98a5-2257303bb823"],
+
+Cell["\<\
+Convergence tests of the time-domain waveforms built by DataReader from the \
+tabulated Fourier modes (Paper II, Secs. V B and V C). A waveform built with \
+a coarser frequency step \[CapitalDelta]\[Omega], or with a smaller \
+dynamic-range parameter N, is compared with the reference waveform through \
+the mismatch of Mismatch.wl, as a function of the eccentricity e\[Star] = \
+0.1, ..., 0.9.
+
+This notebook produces Figs. 6 and 7 of Paper II (homoclinic orbit, (2,2) \
+mode at infinity and at the horizon) and Figs. 8 and 9 (critical plunge, \
+(2,2) mode at infinity). The last section repeats the sweeps for all modes, \
+which gives the statements of Secs. V B and V C on the other (\[ScriptL], m) \
+modes; it runs for many hours and is skipped unless $RunAllModeSweeps is set \
+to True. The optional section Detailed mismatch tables prints, for any choice \
+of parameters, the tables of mismatch values mode by mode; it is skipped \
+unless $RunDetailedTables is set to True.\
+\>", "Text",
+ CellChangeTimes->{{4.006139249046688*^9, 
+  4.006139249599022*^9}},ExpressionUUID->"3863f02c-da3f-42ed-afba-\
+c659d1a62558"],
+
+Cell[CellGroupData[{
+
+Cell["Setup", "Section",ExpressionUUID->"a2523b82-dd51-47cc-9d87-544eeb3a2f24"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"SetDirectory", "[", 
+   RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<Geodesics`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<DataReader`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<Mismatch`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<PubPlots`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"DataReader`ClearPsiCache", "[", "]"}], ";"}]}], "Code",
+ CellLabel->"In[2]:=",ExpressionUUID->"bd8cfee9-6094-4b7f-ac74-f46b3cedc787"],
+
+Cell["\<\
+All figures produced here land in $PubFigureDirectory, the shared figures/ \
+directory used by every notebook of this project.\
+\>", "Text",ExpressionUUID->"3556784c-d440-4898-8c41-9bcb9d641741"],
+
+Cell[BoxData["$PubFigureDirectory"], "Code",
+ CellLabel->"In[8]:=",ExpressionUUID->"e5f35519-4ea2-4eba-9013-02536daab5c1"],
+
+Cell["\<\
+Reference settings of Paper II (Sec. V): \[CapitalDelta]\[Omega] = 1/2000 for \
+both orbits, N = 21 for the homoclinic orbit and N = 12 for the critical \
+plunge. They are given explicitly rather than taken from the defaults of \
+DataReader.\
+\>", "Text",ExpressionUUID->"5ad7bfde-c294-4d6d-827d-acea33f7dd53"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"ReferenceSettings", "[", "\"\<plunge\>\"", "]"}], " ", "=", " ", 
+   RowBox[{"<|", 
+    RowBox[{
+     RowBox[{"\"\<dw\>\"", " ", "->", " ", 
+      RowBox[{"1", "/", "2000"}]}], ",", " ", 
+     RowBox[{"\"\<NN\>\"", " ", "->", " ", "12"}]}], "|>"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"ReferenceSettings", "[", "\"\<homoclinic\>\"", "]"}], " ", "=", 
+   " ", 
+   RowBox[{"<|", 
+    RowBox[{
+     RowBox[{"\"\<dw\>\"", " ", "->", " ", 
+      RowBox[{"1", "/", "2000"}]}], ",", " ", 
+     RowBox[{"\"\<NN\>\"", " ", "->", " ", "21"}]}], "|>"}]}], ";"}]}], "Code",\
+
+ CellLabel->"In[9]:=",ExpressionUUID->"b674d924-fc65-4ea8-a03e-c48bd8c6aaa8"],
+
+Cell["\<\
+Analysis window. Outside the window on which its inverse Fourier transform \
+was built, \[Psi] reduces to its analytic part (Paper II, Eq. 66), and this \
+window shrinks when \[CapitalDelta]\[Omega] grows. The mismatch is therefore \
+computed on the intersection of the windows of the test and reference \
+waveforms, widened if needed to at least MinWindow[orbit].\
+\>", "Text",ExpressionUUID->"5745389c-a2e6-4543-94cc-793ecbd72367"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"MinWindow", "[", "\"\<plunge\>\"", "]"}], " ", "=", " ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"-", "200"}], ",", "150"}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"MinWindow", "[", "\"\<homoclinic\>\"", "]"}], " ", "=", " ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"-", "250"}], ",", " ", "250"}], "}"}]}], ";"}]}], "Code",
+ CellLabel->"In[11]:=",ExpressionUUID->"144117c7-ac78-421e-9719-09fee155f028"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"AnalysisWindowInfo", "[", 
+    RowBox[{
+    "l_", ",", "m_", ",", "e_", ",", "part_", ",", "orbit_", ",", "dwRef_", ",",
+      "nnRef_", ",", "dw_", ",", "nn_"}], "]"}], ":=", "\n", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"a", ",", "b", ",", "raw", ",", "w", ",", "floor"}], "}"}], ",",
+      "\n", 
+     RowBox[{
+      RowBox[{"a", "=", 
+       RowBox[{"TimeWindowInfo", "[", 
+        RowBox[{
+        "l", ",", "m", ",", "e", ",", "part", ",", "orbit", ",", "dwRef", ",",
+          "nnRef"}], "]"}]}], ";", "\n", 
+      RowBox[{"b", "=", 
+       RowBox[{"TimeWindowInfo", "[", 
+        RowBox[{
+        "l", ",", "m", ",", "e", ",", "part", ",", "orbit", ",", "dw", ",", 
+         "nn"}], "]"}]}], ";", "\n", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"a", "===", "$Failed"}], "||", 
+         RowBox[{"b", "===", "$Failed"}]}], ",", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+      RowBox[{"raw", "=", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Max", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"a", "[", "\"\<Domain\>\"", "]"}], "[", 
+            RowBox[{"[", "1", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{"b", "[", "\"\<Domain\>\"", "]"}], "[", 
+            RowBox[{"[", "1", "]"}], "]"}]}], "]"}], ",", 
+         RowBox[{"Min", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"a", "[", "\"\<Domain\>\"", "]"}], "[", 
+            RowBox[{"[", "2", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{"b", "[", "\"\<Domain\>\"", "]"}], "[", 
+            RowBox[{"[", "2", "]"}], "]"}]}], "]"}]}], "}"}]}], ";", "\n", 
+      RowBox[{"floor", "=", 
+       RowBox[{"MinWindow", "[", "orbit", "]"}]}], ";", "\n", 
+      RowBox[{"w", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"MatchQ", "[", 
+          RowBox[{"floor", ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"_", "?", "NumericQ"}], ",", 
+             RowBox[{"_", "?", "NumericQ"}]}], "}"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Min", "[", 
+            RowBox[{
+             RowBox[{"raw", "[", 
+              RowBox[{"[", "1", "]"}], "]"}], ",", 
+             RowBox[{"floor", "[", 
+              RowBox[{"[", "1", "]"}], "]"}]}], "]"}], ",", 
+           RowBox[{"Max", "[", 
+            RowBox[{
+             RowBox[{"raw", "[", 
+              RowBox[{"[", "2", "]"}], "]"}], ",", 
+             RowBox[{"floor", "[", 
+              RowBox[{"[", "2", "]"}], "]"}]}], "]"}]}], "}"}], ",", "raw"}], 
+        "]"}]}], ";", "\n", 
+      RowBox[{"<|", 
+       RowBox[{
+        RowBox[{"\"\<Window\>\"", "->", "w"}], ",", "\n", 
+        RowBox[{"\"\<Intersection\>\"", "->", "raw"}], ",", "\n", 
+        RowBox[{"\"\<Converged\>\"", "->", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"a", "[", "\"\<Converged\>\"", "]"}], "]"}], "&&", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"b", "[", "\"\<Converged\>\"", "]"}], "]"}]}], ")"}]}], ",",
+         "\n", 
+        RowBox[{"\"\<EdgeLevel\>\"", "->", 
+         RowBox[{"Max", "[", 
+          RowBox[{
+           RowBox[{"a", "[", "\"\<EdgeLevel\>\"", "]"}], ",", "\n", 
+           RowBox[{"b", "[", "\"\<EdgeLevel\>\"", "]"}]}], "]"}]}], ",", "\n", 
+        RowBox[{"\"\<MaximalWindow\>\"", "->", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"a", "[", "\"\<MaximalWindow\>\"", "]"}], "]"}], "||", 
+           RowBox[{"TrueQ", "[", 
+            RowBox[{"b", "[", "\"\<MaximalWindow\>\"", "]"}], "]"}]}], 
+          ")"}]}], ",", "\n", 
+        RowBox[{"\"\<Padded\>\"", "->", 
+         RowBox[{"(", 
+          RowBox[{"w", "=!=", "raw"}], ")"}]}], ",", "\n", 
+        RowBox[{"\"\<Oversampling\>\"", "->", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"a", "[", "\"\<Oversampling\>\"", "]"}], ",", 
+           RowBox[{"b", "[", "\"\<Oversampling\>\"", "]"}]}], "}"}]}]}], 
+       "|>"}]}]}], "]"}]}], ";"}]], "Code",
+ CellChangeTimes->{{4.006139327712571*^9, 4.006139369871706*^9}},
+ CellLabel->"In[13]:=",ExpressionUUID->"6398de34-fa41-4ef2-a1ab-fced94c032cd"],
+
+Cell["\<\
+The homoclinic waveform oscillates at both ends of its window instead of \
+decaying, so it is tapered before the FFT-based overlap; the plunge waveform \
+is compared on the rectangular window of Paper II,  without taper.\
+\>", "Text",
+ CellChangeTimes->{{4.006139392256535*^9, 
+  4.00613939366973*^9}},ExpressionUUID->"c7de566b-0504-422e-8b89-\
+fbd6cfc33d7b"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"TaperFor", "[", "\"\<plunge\>\"", "]"}], " ", "=", " ", "0"}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"TaperFor", "[", "\"\<homoclinic\>\"", "]"}], " ", "=", " ", 
+   RowBox[{"1", "/", "10"}]}], ";"}]}], "Code",
+ CellLabel->"In[14]:=",ExpressionUUID->"f7e8f8cf-3508-40e8-be70-bb62c51ec296"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Sweep machinery", "Section",ExpressionUUID->"480c58f6-4ccd-46f7-a6ff-0826951cd877"],
+
+Cell["\<\
+One waveform per eccentricity, for a given accuracy setting. A missing data \
+file stops the sweep immediately with a readable message instead of letting \
+$Failed propagate into the mismatch arithmetic.\
+\>", "Text",ExpressionUUID->"2f404b05-48bc-48be-a0ff-073413ac23fe"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"WaveformTable", "::", "missing"}], " ", "=", "\n", 
+    "  ", "\"\<No data for l=`1`, m=`2`, part=`3`, orbit=`4` at \
+\[CapitalDelta]\[Omega]=`5` for at least one eccentricity in `6`.\>\""}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"WaveformTable", "[", 
+    RowBox[{
+    "l_", ",", " ", "m_", ",", " ", "elist_", ",", " ", "part_", ",", " ", 
+     "orbit_", ",", " ", "dw_", ",", " ", "nn_"}], "]"}], " ", ":=", "\n", 
+   " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", "waves", "}"}], ",", "\n", "  ", 
+     RowBox[{
+      RowBox[{"waves", " ", "=", " ", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"StrainPerMassRatio", "[", 
+          RowBox[{
+          "l", ",", " ", "m", ",", " ", "e", ",", " ", "part", ",", " ", 
+           "orbit", ",", " ", "dw", ",", " ", "nn"}], "]"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"e", ",", " ", "elist"}], "}"}]}], "]"}]}], ";", "\n", "  ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"MemberQ", "[", 
+         RowBox[{"waves", ",", " ", "$Failed"}], "]"}], ",", "\n", "    ", 
+        RowBox[{
+         RowBox[{"Message", "[", 
+          RowBox[{
+           RowBox[{"WaveformTable", "::", "missing"}], ",", " ", "l", ",", 
+           " ", "m", ",", " ", "part", ",", " ", "orbit", ",", " ", "dw", ",",
+            "\n", "      ", 
+           RowBox[{"Select", "[", 
+            RowBox[{"elist", ",", " ", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"StrainPerMassRatio", "[", 
+                RowBox[{
+                "l", ",", " ", "m", ",", " ", "#", ",", " ", "part", ",", " ",
+                  "orbit", ",", " ", "dw", ",", " ", "nn"}], "]"}], " ", "===",
+                " ", "$Failed"}], " ", "&"}]}], "]"}]}], "]"}], ";", "\n", 
+         "    ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", "\n", "  ", 
+      "waves"}]}], "\n", " ", "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[16]:=",ExpressionUUID->"165452a8-8c57-4499-831b-06113527c7de"],
+
+Cell["\<\
+MismatchSweep[l, m, elist, part, orbit, settings] computes, for each setting \
+{\[CapitalDelta]\[Omega], N} of the list settings, the mismatch between the \
+test waveform and the reference waveform of the mode (l, m) at every \
+eccentricity of elist. The reference waveforms are built once and reused for \
+all settings. Two optional arguments follow: the sampling step of the \
+mismatch (default 1/10) and a fixed time window {umin, umax} (default \
+Automatic, the analysis window above). A sweep runs for minutes and shows its \
+progress in a Monitor panel.\
+\>", "Text",ExpressionUUID->"203baaf5-c324-4687-aca3-baf5639c8121"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "l_", ",", "m_", ",", "elist_", ",", "part_", ",", "orbit_", ",", 
+     "settings_", ",", 
+     RowBox[{"dt_", ":", 
+      RowBox[{"1", "/", "10"}]}], ",", 
+     RowBox[{"fixedWindow_", ":", "Automatic"}]}], "]"}], ":=", "\n", 
+   RowBox[{"Catch", "@", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"ref", ",", "dwRef", ",", "nnRef", ",", "refWaves", ",", 
+        RowBox[{"k", "=", "0"}], ",", 
+        RowBox[{"nset", "=", 
+         RowBox[{"Length", "[", "settings", "]"}]}], ",", 
+        RowBox[{"done", "=", "0"}], ",", 
+        RowBox[{"total", "=", 
+         RowBox[{
+          RowBox[{"Length", "[", "settings", "]"}], 
+          RowBox[{"Length", "[", "elist", "]"}]}]}], ",", 
+        RowBox[{"current", "=", "\"\<reference waveforms\>\""}]}], "}"}], ",",
+       "\n", 
+      RowBox[{
+       RowBox[{"ref", "=", 
+        RowBox[{"ReferenceSettings", "[", "orbit", "]"}]}], ";", "\n", 
+       RowBox[{"dwRef", "=", 
+        RowBox[{"ref", "[", "\"\<dw\>\"", "]"}]}], ";", "\n", 
+       RowBox[{"nnRef", "=", 
+        RowBox[{"ref", "[", "\"\<NN\>\"", "]"}]}], ";", "\n", "\n", 
+       RowBox[{"Monitor", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"refWaves", "=", 
+           RowBox[{"WaveformTable", "[", 
+            RowBox[{
+            "l", ",", "m", ",", "elist", ",", "part", ",", "orbit", ",", 
+             "dwRef", ",", "nnRef"}], "]"}]}], ";", "\n", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"refWaves", "===", "$Failed"}], ",", 
+            RowBox[{"Throw", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+          RowBox[{"Table", "[", 
+           RowBox[{
+            RowBox[{"Module", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"dw", "=", 
+                 RowBox[{"setting", "[", 
+                  RowBox[{"[", "1", "]"}], "]"}]}], ",", 
+                RowBox[{"nn", "=", 
+                 RowBox[{"setting", "[", 
+                  RowBox[{"[", "2", "]"}], "]"}]}], ",", "waves", ",", 
+                "infos", ",", "windows", ",", "conv", ",", "padded", ",", 
+                "maximal", ",", "edge", ",", "ms"}], "}"}], ",", "\n", 
+              RowBox[{
+               RowBox[{"k", "++"}], ";", "\n", 
+               RowBox[{"current", "=", 
+                RowBox[{"\"\<\[CapitalDelta]\[Omega]=\>\"", "<>", 
+                 RowBox[{"ToString", "[", 
+                  RowBox[{"dw", ",", "InputForm"}], "]"}], 
+                 "<>", "\"\<, N=\>\"", "<>", 
+                 RowBox[{"ToString", "[", "nn", "]"}]}]}], ";", "\n", 
+               RowBox[{"waves", "=", 
+                RowBox[{"WaveformTable", "[", 
+                 RowBox[{
+                 "l", ",", "m", ",", "elist", ",", "part", ",", "orbit", ",", 
+                  "dw", ",", "nn"}], "]"}]}], ";", "\n", 
+               RowBox[{"If", "[", 
+                RowBox[{
+                 RowBox[{"waves", "===", "$Failed"}], ",", 
+                 RowBox[{"Throw", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+               RowBox[{"infos", "=", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"AnalysisWindowInfo", "[", 
+                   RowBox[{
+                   "l", ",", "m", ",", "#", ",", "part", ",", "orbit", ",", 
+                    "dwRef", ",", "nnRef", ",", "dw", ",", "nn"}], "]"}], 
+                  "&"}], "/@", "elist"}]}], ";", "\n", 
+               RowBox[{"If", "[", 
+                RowBox[{
+                 RowBox[{"MemberQ", "[", 
+                  RowBox[{"infos", ",", "$Failed"}], "]"}], ",", 
+                 RowBox[{"Throw", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+               RowBox[{"windows", "=", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"fixedWindow", "===", "Automatic"}], ",", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"#", "[", "\"\<Window\>\"", "]"}], "&"}], "/@", 
+                   "infos"}], ",", 
+                  RowBox[{"ConstantArray", "[", 
+                   RowBox[{"fixedWindow", ",", 
+                    RowBox[{"Length", "[", "elist", "]"}]}], "]"}]}], "]"}]}],
+                ";", "\n", 
+               RowBox[{"conv", "=", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<Converged\>\"", "]"}], "&"}], "/@", 
+                 "infos"}]}], ";", "\n", 
+               RowBox[{"padded", "=", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<Padded\>\"", "]"}], "&"}], "/@", 
+                 "infos"}]}], ";", "\n", 
+               RowBox[{"maximal", "=", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<MaximalWindow\>\"", "]"}], "&"}], "/@",
+                  "infos"}]}], ";", "\n", 
+               RowBox[{"edge", "=", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<EdgeLevel\>\"", "]"}], "&"}], "/@", 
+                 "infos"}]}], ";", "\n", 
+               RowBox[{"ms", "=", 
+                RowBox[{"MapThread", "[", 
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"done", "++"}], ";", 
+                    RowBox[{
+                    RowBox[{"Abs", "[", 
+                    RowBox[{"MismatchOfWaveforms", "[", 
+                    RowBox[{"#1", ",", "#2", ",", "#3", ",", "dt", ",", 
+                    RowBox[{"\"\<TaperFraction\>\"", "->", 
+                    RowBox[{"TaperFor", "[", "orbit", "]"}]}]}], "]"}], "]"}],
+                     "+", "$MachineEpsilon"}]}], ")"}], "&"}], ",", 
+                  RowBox[{"{", 
+                   RowBox[{"waves", ",", "refWaves", ",", "windows"}], 
+                   "}"}]}], "]"}]}], ";", "\n", "\n", 
+               RowBox[{"<|", 
+                RowBox[{
+                 RowBox[{"\"\<dw\>\"", "->", "dw"}], ",", "\n", 
+                 RowBox[{"\"\<NN\>\"", "->", "nn"}], ",", "\n", 
+                 RowBox[{"\"\<Windows\>\"", "->", 
+                  RowBox[{"Transpose", "[", 
+                   RowBox[{"{", 
+                    RowBox[{"elist", ",", "windows"}], "}"}], "]"}]}], ",", 
+                 "\n", 
+                 RowBox[{"\"\<Mismatches\>\"", "->", 
+                  RowBox[{"Transpose", "[", 
+                   RowBox[{"{", 
+                    RowBox[{"elist", ",", "ms"}], "}"}], "]"}]}], ",", "\n", 
+                 RowBox[{"\"\<Max\>\"", "->", 
+                  RowBox[{"Max", "[", "ms", "]"}]}], ",", "\n", 
+                 RowBox[{"\"\<MaxAt\>\"", "->", 
+                  RowBox[{"elist", "[", 
+                   RowBox[{"[", 
+                    RowBox[{"First", "@", 
+                    RowBox[{"Ordering", "[", 
+                    RowBox[{"ms", ",", 
+                    RowBox[{"-", "1"}]}], "]"}]}], "]"}], "]"}]}], ",", "\n", 
+                 
+                 RowBox[{"\"\<Converged\>\"", "->", 
+                  RowBox[{"Transpose", "[", 
+                   RowBox[{"{", 
+                    RowBox[{"elist", ",", "conv"}], "}"}], "]"}]}], ",", "\n", 
+                 RowBox[{"\"\<EdgeLevel\>\"", "->", 
+                  RowBox[{"Transpose", "[", 
+                   RowBox[{"{", 
+                    RowBox[{"elist", ",", "edge"}], "}"}], "]"}]}], ",", "\n", 
+                 RowBox[{"\"\<Padded\>\"", "->", 
+                  RowBox[{"Transpose", "[", 
+                   RowBox[{"{", 
+                    RowBox[{"elist", ",", "padded"}], "}"}], "]"}]}], ",", 
+                 "\n", 
+                 RowBox[{"\"\<MaximalWindow\>\"", "->", 
+                  RowBox[{"Transpose", "[", 
+                   RowBox[{"{", 
+                    RowBox[{"elist", ",", "maximal"}], "}"}], "]"}]}], ",", 
+                 "\n", 
+                 RowBox[{"\"\<AllConverged\>\"", "->", 
+                  RowBox[{"And", "@@", "conv"}]}], ",", "\n", 
+                 RowBox[{"\"\<NotConvergedAt\>\"", "->", 
+                  RowBox[{"Pick", "[", 
+                   RowBox[{"elist", ",", "conv", ",", "False"}], "]"}]}], ",",
+                  "\n", 
+                 RowBox[{"\"\<PaddedAt\>\"", "->", 
+                  RowBox[{"Pick", "[", 
+                   RowBox[{"elist", ",", "padded", ",", "True"}], "]"}]}], ",",
+                  "\n", 
+                 RowBox[{"\"\<MaximalWindowAt\>\"", "->", 
+                  RowBox[{"Pick", "[", 
+                   RowBox[{"elist", ",", "maximal", ",", "True"}], "]"}]}], ",",
+                  "\n", 
+                 RowBox[{"\"\<MaxEdgeLevel\>\"", "->", 
+                  RowBox[{"Max", "[", "edge", "]"}]}]}], "|>"}]}]}], "]"}], ",",
+             "\n", 
+            RowBox[{"{", 
+             RowBox[{"setting", ",", "settings"}], "}"}]}], "]"}]}], ",", 
+         "\n", "\n", 
+         RowBox[{"Panel", "[", 
+          RowBox[{
+           RowBox[{"Column", "[", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               RowBox[{
+                RowBox[{"\"\<mode (\>\"", "<>", 
+                 RowBox[{"ToString", "[", "l", "]"}], "<>", "\"\<,\>\"", "<>", 
+                 RowBox[{"ToString", "[", "m", "]"}], "<>", "\"\<), \>\"", "<>",
+                  "orbit", "<>", "\"\< \>\"", "<>", "part"}], ",", "Bold"}], 
+               "]"}], ",", "\n", 
+              RowBox[{"Row", "[", 
+               RowBox[{"{", 
+                
+                RowBox[{"\"\<setting \>\"", ",", "k", ",", "\"\</\>\"", ",", 
+                 "nset", ",", "\"\<:  \>\"", ",", "current"}], "}"}], "]"}], ",",
+               "\n", 
+              RowBox[{"ProgressIndicator", "[", 
+               RowBox[{"done", ",", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "total"}], "}"}]}], "]"}], ",", "\n", 
+              RowBox[{"Row", "[", 
+               RowBox[{"{", 
+                RowBox[{
+                "done", ",", "\"\</\>\"", ",", "total", 
+                 ",", "\"\< mismatches\>\""}], "}"}], "]"}]}], "}"}], "]"}], 
+           ",", "\"\<sweep in progress\>\""}], "]"}]}], "]"}]}]}], "]"}]}]}], 
+  ";"}]], "Code",
+ CellChangeTimes->{{4.006139449679668*^9, 4.006139608742964*^9}},
+ CellLabel->"In[19]:=",ExpressionUUID->"b8fb51d9-548f-44b0-b484-e2bdde11b9d0"],
+
+Cell["\<\
+AvailableModes lists the values of l whose data exist at every eccentricity \
+of elist (used by the all-mode sweeps of the last section).\
+\>", "Text",ExpressionUUID->"546fbdde-a31a-4c3d-bc0a-30b898b4f7b6"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"AvailableModes", "[", 
+    RowBox[{"part_", ",", "orbit_", ",", "lrange_", ",", "elist_"}], "]"}], ":=", 
+   RowBox[{"Select", "[", 
+    RowBox[{"lrange", ",", 
+     RowBox[{"Function", "[", 
+      RowBox[{"l", ",", 
+       RowBox[{"AllTrue", "[", 
+        RowBox[{"elist", ",", 
+         RowBox[{"Function", "[", 
+          RowBox[{"e", ",", 
+           RowBox[{
+            RowBox[{"DataModesFile", "[", 
+             RowBox[{"l", ",", "part", ",", "e", ",", "orbit"}], "]"}], "=!=",
+             "$Failed"}]}], "]"}]}], "]"}]}], "]"}]}], "]"}]}], ";"}]], "Code",\
+
+ CellLabel->"In[20]:=",ExpressionUUID->"042f850f-21bc-425c-83d1-2d6e7388feb3"],
+
+Cell["\<\
+Sweep plots. SweepPlotNoLegend draws the mismatch of each setting as a \
+function of e\[Star], on a log scale by default since the mismatches span \
+many decades. The y label M_lm(orb^B_X, orb^B_ref) is built from the orbit, \
+the boundary B (infinity or horizon) and the swept parameter X, as in Figs. 6 \
+to 9 of Paper II.\
+\>", "Text",ExpressionUUID->"0a7dada9-5770-4214-bbdb-d7b17c7abd66"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"===", "===", "===", "===", "===", "===", "===", " ", 
+      RowBox[{"Sweep", " ", 
+       RowBox[{"plots", ":", " ", 
+        RowBox[{
+         RowBox[{"y", "-", 
+          RowBox[{"axis", " ", "label"}]}], " ", "===", "===", "===", "===", "===",
+          "===", "===", "\n", "   ", 
+         RowBox[{"The", " ", "y", " ", "axis", " ", "reads", "   ", "M_", 
+          RowBox[{"{", "lm", "}"}], 
+          RowBox[{"(", " ", 
+           RowBox[{
+            RowBox[{"orb", "^", "B_X"}], " ", ",", " ", 
+            RowBox[{"orb", "^", 
+             RowBox[{"B_X", "'"}]}]}], " ", ")"}], "\n", "     ", 
+          "orb"}]}]}]}]}], " ", "=", " ", 
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{"\\", "text"}], 
+        RowBox[{"{", "hom", "}"}]}], " ", "|", " ", 
+       RowBox[{
+        RowBox[{"\\", "text"}], 
+        RowBox[{"{", "plunge", "}"}], "      ", 
+        RowBox[{"(", "orbit", ")"}], "\n", "     ", "B"}]}], "   ", "=", " ", 
+      
+      RowBox[{
+       RowBox[{
+        RowBox[{"\\", "infty"}], " ", "|", " ", 
+        RowBox[{
+         RowBox[{"\\", "mathcal"}], 
+         RowBox[{"{", "H", "}"}], "            ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"part", " ", "\"\<In\>\""}], " ", "|", " ", "\"\<Up\>\""}],
+           ")"}], "\n", "     ", "X"}]}], "   ", "=", " ", 
+       RowBox[{
+        RowBox[{"\\", "Delta", "\\", "omega"}], " ", "|", " ", 
+        RowBox[{"N", "                ", 
+         RowBox[{"(", 
+          RowBox[{"swept", " ", "parameter"}], ")"}], "\n", "   ", "The", " ",
+          "first", " ", "argument", " ", "is", " ", "the", " ", "cheap", " ", 
+         "waveform"}]}]}]}]}], ",", " ", 
+    RowBox[{
+     RowBox[{"the", " ", "second", " ", "the", " ", "reference"}], ";", "\n", 
+     "   ", 
+     RowBox[{
+     "for", " ", "the", " ", "reference", " ", "X", " ", "is", " ", "the", " ",
+       "reference", " ", "value", " ", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"1", "/", "2000"}], ",", " ", "21", ",", " ", 
+         RowBox[{"12", " ", "..."}]}], ")"}], "."}]}]}]}], "      ", "*)"}], 
+  "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"Short", " ", "codes"}], " ", "->", " ", 
+    RowBox[{
+     RowBox[{"LaTeX", ".", "  ", "An"}], " ", "unknown", " ", "code", " ", 
+     "is", " ", "used", " ", "verbatim", " ", 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"raw", " ", "LaTeX", " ", "accepted"}], ")"}], "."}]}]}], " ", 
+   "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"$orbTeX", " ", "=", " ", 
+     RowBox[{"<|", 
+      RowBox[{
+       RowBox[{"\"\<hom\>\"", " ", "->", " ", "\"\<\\\\text{hom}\>\""}], ",", 
+       " ", 
+       RowBox[{"\"\<plunge\>\"", " ", "->", 
+        " ", "\"\<\\\\text{plunge}\>\""}]}], "|>"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"$bTeX", "   ", "=", " ", 
+     RowBox[{"<|", 
+      RowBox[{
+       RowBox[{"\"\<inf\>\"", " ", "->", " ", "\"\<\\\\infty\>\""}], ",", " ", 
+       RowBox[{"\"\<H\>\"", " ", "->", " ", "\"\<\\\\mathcal{H}\>\""}]}], 
+      "|>"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"$xTeX", "   ", "=", " ", 
+     RowBox[{"<|", 
+      RowBox[{
+       RowBox[{"\"\<dw\>\"", " ", "->", " ", "\"\<\\\\Delta\\\\omega\>\""}], ",",
+        " ", 
+       RowBox[{"\"\<N\>\"", " ", "->", " ", "\"\<N\>\""}]}], "|>"}]}], ";"}], 
+   "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+     RowBox[{"Notebook", " ", "names"}], " ", "->", " ", 
+     RowBox[{"short", " ", "codes"}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"orbCode", "[", "orbit_String", "]"}], " ", ":=", " ", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<homoclinic\>\"", " ", "->", " ", "\"\<hom\>\""}], ",", 
+         " ", 
+         RowBox[{"\"\<plunge\>\"", " ", "->", " ", "\"\<plunge\>\""}]}], 
+        "|>"}], ",", " ", "orbit", ",", " ", "orbit"}], "]"}]}], ";"}], "\n", 
+   
+   RowBox[{
+    RowBox[{
+     RowBox[{"bCode", "[", "part_String", "]"}], "    ", ":=", " ", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<In\>\"", " ", "->", " ", "\"\<inf\>\""}], ",", " ", 
+         RowBox[{"\"\<Up\>\"", " ", "->", " ", "\"\<H\>\""}]}], "|>"}], ",", 
+       " ", "part", ",", " ", "part"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"xCode", "[", "key_String", "]"}], "     ", ":=", " ", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<dw\>\"", " ", "->", " ", "\"\<dw\>\""}], ",", " ", 
+         RowBox[{"\"\<NN\>\"", " ", "->", " ", "\"\<N\>\""}]}], "|>"}], ",", 
+       " ", "key", ",", " ", "key"}], "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+     RowBox[{"Subscript", " ", 
+      RowBox[{"lm", ":", " ", 
+       RowBox[{
+        RowBox[{"\"\<22\>\"", " ", "for", " ", "two", " ", "non"}], "-", 
+        RowBox[{"negative", " ", "digits"}]}]}]}], ",", " ", 
+     RowBox[{"\"\<2,-2\>\"", " ", "otherwise"}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"lmTeX", "[", 
+      RowBox[{"l_Integer", ",", " ", "m_Integer"}], "]"}], " ", ":=", "\n", 
+     "  ", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"0", " ", "<=", " ", "l", " ", "<", " ", "10"}], " ", "&&", 
+        " ", 
+        RowBox[{"0", " ", "<=", " ", "m", " ", "<", " ", "10"}]}], ",", " ", 
+       RowBox[{
+        RowBox[{"ToString", "[", "l", "]"}], " ", "<>", " ", 
+        RowBox[{"ToString", "[", "m", "]"}]}], ",", "\n", "   ", 
+       RowBox[{
+        RowBox[{"ToString", "[", "l", "]"}], " ", "<>", " ", "\"\<,\>\"", " ",
+         "<>", " ", 
+        RowBox[{"ToString", "[", "m", "]"}]}]}], "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{"orb", "^", "B_X"}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"configTeX", "[", 
+      RowBox[{"{", 
+       RowBox[{"orb_String", ",", " ", "b_String", ",", " ", "x_String"}], 
+       "}"}], "]"}], " ", ":=", "\n", "  ", 
+     RowBox[{
+      RowBox[{"Lookup", "[", 
+       RowBox[{"$orbTeX", ",", " ", "orb", ",", " ", "orb"}], "]"}], " ", "<>",
+       " ", "\"\<^{\>\"", " ", "<>", " ", 
+      RowBox[{"Lookup", "[", 
+       RowBox[{"$bTeX", ",", " ", "b", ",", " ", "b"}], "]"}], " ", "<>", 
+      " ", "\"\<}_{\>\"", " ", "<>", "\n", "   ", 
+      RowBox[{"Lookup", "[", 
+       RowBox[{"$xTeX", ",", " ", "x", ",", " ", "x"}], "]"}], " ", "<>", 
+      " ", "\"\<}\>\""}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"mismatchLabel", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"l_Integer", ",", " ", "m_Integer"}], "}"}], ",", " ", 
+       "c1_List", ",", " ", "c2_List"}], "]"}], " ", ":=", "\n", "  ", 
+     RowBox[{"\"\<\\\\mathcal{M}_{\>\"", " ", "<>", " ", 
+      RowBox[{"lmTeX", "[", 
+       RowBox[{"l", ",", " ", "m"}], "]"}], " ", "<>", 
+      " ", "\"\<}\\\\left(\>\"", " ", "<>", " ", 
+      RowBox[{"configTeX", "[", "c1", "]"}], " ", "<>", " ", "\"\<,\\\\, \>\"",
+       " ", "<>", "\n", "   ", 
+      RowBox[{"configTeX", "[", "c2", "]"}], " ", "<>", 
+      " ", "\"\<\\\\right)\>\""}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+     RowBox[{
+     "Reference", " ", "value", " ", "of", " ", "the", " ", "swept", " ", 
+      "parameter"}], ",", " ", 
+     RowBox[{"read", " ", "from", " ", "ReferenceSettings"}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"refValueTeX", "[", 
+      RowBox[{"orbit_String", ",", " ", "\"\<dw\>\""}], "]"}], " ", ":=", 
+     "\n", "  ", 
+     RowBox[{"With", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"d", " ", "=", " ", 
+         RowBox[{
+          RowBox[{"ReferenceSettings", "[", "orbit", "]"}], "[", "\"\<dw\>\"",
+           "]"}]}], "}"}], ",", "\n", "   ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"IntegerQ", "[", 
+          RowBox[{"1", "/", "d"}], "]"}], ",", " ", 
+         RowBox[{"\"\<1/\>\"", " ", "<>", " ", 
+          RowBox[{"ToString", "[", 
+           RowBox[{"1", "/", "d"}], "]"}]}], ",", " ", 
+         RowBox[{"ToString", "[", 
+          RowBox[{"d", ",", " ", "InputForm"}], "]"}]}], "]"}]}], "]"}]}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"refValueTeX", "[", 
+      RowBox[{"orbit_String", ",", " ", "\"\<NN\>\""}], "]"}], " ", ":=", " ", 
+     RowBox[{"ToString", "[", 
+      RowBox[{
+       RowBox[{"ReferenceSettings", "[", "orbit", "]"}], "[", "\"\<NN\>\"", 
+       "]"}], "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+    "The", " ", "two", " ", "configurations", " ", "compared", " ", "by", " ",
+      "a", " ", "sweep", " ", "of", " ", "key", " ", 
+     RowBox[{"(", 
+      RowBox[{"\"\<dw\>\"", " ", "or", " ", "\"\<NN\>\""}], ")"}]}], " ", 
+    "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"sweepConfigs", "[", 
+      RowBox[{
+      "orbit_String", ",", " ", "part_String", ",", " ", "key_String"}], 
+      "]"}], " ", ":=", "\n", "  ", 
+     RowBox[{"With", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"o", " ", "=", " ", 
+          RowBox[{"orbCode", "[", "orbit", "]"}]}], ",", " ", 
+         RowBox[{"b", " ", "=", " ", 
+          RowBox[{"bCode", "[", "part", "]"}]}]}], "}"}], ",", "\n", "   ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"o", ",", " ", "b", ",", " ", 
+           RowBox[{"xCode", "[", "key", "]"}]}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"o", ",", " ", "b", ",", " ", 
+           RowBox[{"refValueTeX", "[", 
+            RowBox[{"orbit", ",", " ", "key"}], "]"}]}], "}"}]}], "}"}]}], 
+      "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+     RowBox[{"Example", ":", " ", 
+      RowBox[{"mismatchLabel", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"2", ",", " ", "2"}], "}"}], ",", " ", 
+        RowBox[{"Sequence", " ", "@@", " ", 
+         RowBox[{"sweepConfigs", "[", 
+          
+          RowBox[{"\"\<homoclinic\>\"", ",", " ", "\"\<In\>\"", ",", 
+           " ", "\"\<dw\>\""}], "]"}]}]}], "]"}]}], "\n", "   ", "->", " ", 
+     RowBox[{
+      RowBox[{"\\", "mathcal"}], 
+      RowBox[{"{", "M", "}"}], "_", 
+      RowBox[{
+       RowBox[{"{", "22", "}"}], "\\", "left"}], 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"\\", "text"}], 
+         RowBox[{
+          RowBox[{"{", "hom", "}"}], "^", 
+          RowBox[{"{", 
+           RowBox[{"\\", "infty"}], "}"}]}], "_", 
+         RowBox[{"{", 
+          RowBox[{"\\", "Delta", "\\", "omega"}], "}"}]}], ",", 
+        RowBox[{"\\", 
+         RowBox[{",", " ", 
+          RowBox[{
+           RowBox[{"\\", "text"}], 
+           RowBox[{
+            RowBox[{"{", "hom", "}"}], "^", 
+            RowBox[{"{", 
+             RowBox[{"\\", "infty"}], "}"}]}], "_", 
+           RowBox[{"{", 
+            RowBox[{"1", "/", "2000"}], "}"}], "\\r", "ight"}]}]}]}], 
+       ")"}]}]}], " ", "*)"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{"===", "===", "===", "===", "===", "===", "===", " ", 
+     RowBox[{"Sweep", " ", "plot", " ", "without", " ", "legend"}], " ", "===",
+      "===", "===", "===", "===", "===", "==="}], " ", "*)"}], "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+    "scale_String", " ", "so", " ", "that", " ", "an", " ", "option", " ", 
+     "is", " ", "never", " ", "taken", " ", "for", " ", "the", " ", 
+     RowBox[{"scale", "."}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"SweepPlotNoLegend", "[", 
+      RowBox[{"rows_", ",", " ", 
+       RowBox[{"lm", " ", ":", " ", 
+        RowBox[{"{", 
+         RowBox[{"_Integer", ",", " ", "_Integer"}], "}"}]}], ",", " ", 
+       "c1_List", ",", " ", "c2_List", ",", "\n", "  ", 
+       RowBox[{"scale_String", " ", ":", " ", "\"\<Log\>\""}], ",", " ", 
+       "opts___"}], "]"}], " ", ":=", " ", 
+     RowBox[{"PubListPlot", "[", "\n", "  ", 
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{"#", "[", "\"\<Mismatches\>\"", "]"}], " ", "&"}], " ", "/@",
+         " ", "rows"}], ",", "\n", "  ", "opts", ",", "\n", "  ", 
+       RowBox[{"\"\<XLabel\>\"", " ", "->", " ", "\"\<e_\\\\star\>\""}], ",", 
+       "\n", "  ", 
+       RowBox[{"\"\<YLabel\>\"", " ", "->", " ", 
+        RowBox[{"mismatchLabel", "[", 
+         RowBox[{"lm", ",", " ", "c1", ",", " ", "c2"}], "]"}]}], ",", "\n", 
+       "  ", 
+       RowBox[{"\"\<Joined\>\"", " ", "->", " ", "True"}], ",", "\n", "  ", 
+       RowBox[{"\"\<Scale\>\"", " ", "->", " ", "scale"}], ",", "\n", "  ", 
+       RowBox[{"\"\<ColorScheme\>\"", " ", "->", " ", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Inferno\>\"", ",", " ", 
+          RowBox[{"{", 
+           RowBox[{"0.85", ",", " ", "0.3"}], "}"}]}], "}"}]}], ",", "\n", 
+       "  ", 
+       RowBox[{"\"\<Preset\>\"", " ", "->", " ", "\"\<Double\>\""}], ",", 
+       "\n", "  ", 
+       RowBox[{"\"\<TickFontSize\>\"", " ", "->", " ", "22"}], ",", "\n", 
+       "  ", 
+       RowBox[{"\"\<FontSize\>\"", " ", "->", " ", "22"}], ",", "\n", "  ", 
+       RowBox[{"\"\<LegendFontSize\>\"", " ", "->", " ", "22"}], ",", "\n", 
+       "  ", 
+       RowBox[{"\"\<LegendMarkerSize\>\"", " ", "->", " ", "20"}], ",", "\n", 
+       "  ", 
+       RowBox[{"GridLines", " ", "->", " ", "Automatic"}], ",", "\n", "  ", 
+       RowBox[{"AspectRatio", " ", "->", " ", 
+        RowBox[{"2", "/", "3"}]}], ",", "\n", "  ", 
+       RowBox[{"GridLinesStyle", " ", "->", " ", 
+        RowBox[{"Directive", "[", 
+         RowBox[{
+          RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", " ", "Thin"}], 
+         "]"}]}], ",", "\n", "  ", 
+       RowBox[{"PlotRange", " ", "->", " ", "All"}]}], "]"}]}], 
+    ";"}]}]}]], "Code",
+ CellLabel->"In[21]:=",ExpressionUUID->"08ba0781-b4d5-4f7b-81a0-d264a2c5360c"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Sweep figures", "Section",ExpressionUUID->"e4159a73-a20a-41d4-af04-dbac3036fe34"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"infernoColors", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.0015", ",", " ", "0.0005", ",", " ", "0.0139"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.0423", ",", " ", "0.0281", ",", " ", "0.1411"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.1293", ",", " ", "0.0473", ",", " ", "0.2908"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.2383", ",", " ", "0.0366", ",", " ", "0.3964"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.3415", ",", " ", "0.0623", ",", " ", "0.4294"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.4412", ",", " ", "0.0993", ",", " ", "0.4316"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.5409", ",", " ", "0.1347", ",", " ", "0.4151"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.6401", ",", " ", "0.1714", ",", " ", "0.3811"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.7357", ",", " ", "0.2159", ",", " ", "0.3302"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.8224", ",", " ", "0.2752", ",", " ", "0.2661"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.8943", ",", " ", "0.3534", ",", " ", "0.1936"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9470", ",", " ", "0.4492", ",", " ", "0.1153"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9784", ",", " ", "0.5579", ",", " ", "0.0349"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9879", ",", " ", "0.6753", ",", " ", "0.0653"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9746", ",", " ", "0.7977", ",", " ", "0.2063"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9476", ",", " ", "0.9174", ",", " ", "0.4107"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9884", ",", " ", "0.9984", ",", " ", "0.6449"}], "]"}]}], 
+    "}"}]}], ";"}]], "Code",
+ CellLabel->"In[34]:=",ExpressionUUID->"78026941-05a2-4aaa-b5fa-3b3bcc95068f"],
+
+Cell["\<\
+Colours, legend and export of the sweep figures. SweepFigure draws one sweep \
+with its legend (Figs. 8 and 9); MismatchGroupFigure puts two sweeps side by \
+side, infinity on the left and horizon on the right, with one y label per \
+panel and a shared legend (Figs. 6 and 7). Figures are exported as PDF to \
+$PubFigureDirectory.\
+\>", "Text",ExpressionUUID->"ab687dbd-0e68-4278-9e2a-2e3dab77615a"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"$sweepRange", "=", 
+   RowBox[{"{", 
+    RowBox[{"0.85", ",", "0.3"}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"$lineThickness", "=", "1.1"}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"gradientFunction", "[", 
+    RowBox[{"cols_List", "/;", 
+     RowBox[{"AllTrue", "[", 
+      RowBox[{"cols", ",", "ColorQ"}], "]"}]}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{"Blend", "[", 
+     RowBox[{"cols", ",", "#"}], "]"}], "&"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"gradientFunction", "[", "name_String", "]"}], ":=", 
+    RowBox[{"ColorData", "[", "name", "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"schemeColors", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"grad_", ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"a_", "?", "NumericQ"}], ",", 
+          RowBox[{"b_", "?", "NumericQ"}]}], "}"}]}], "}"}], ",", 
+      RowBox[{"n_Integer", "?", "Positive"}]}], "]"}], ":=", "\n", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"cf", "=", 
+        RowBox[{"gradientFunction", "[", "grad", "]"}]}], "}"}], ",", 
+      RowBox[{"cf", "/@", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"n", "==", "1"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"a", "+", "b"}], ")"}], "/", "2"}], "}"}], ",", 
+         RowBox[{"Subdivide", "[", 
+          RowBox[{"a", ",", "b", ",", 
+           RowBox[{"n", "-", "1"}]}], "]"}]}], "]"}]}]}], "]"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"sweepStyles", "[", 
+     RowBox[{"scheme_", ",", "n_Integer", ",", 
+      RowBox[{"th_", "?", "NumericQ"}]}], "]"}], ":=", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Directive", "[", 
+       RowBox[{"#", ",", 
+        RowBox[{"AbsoluteThickness", "[", "th", "]"}]}], "]"}], "&"}], "/@", 
+     RowBox[{"schemeColors", "[", 
+      RowBox[{"scheme", ",", "n"}], "]"}]}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"paramLabelFn", "[", "key_", "]"}], ":=", 
+    RowBox[{"Switch", "[", 
+     RowBox[{"key", ",", "\"\<dw\>\"", ",", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"\"\<\\\\Delta\\\\omega = 1/\>\"", "<>", 
+         RowBox[{"ToString", "[", 
+          RowBox[{"Denominator", "[", 
+           RowBox[{"#", "[", "\"\<dw\>\"", "]"}], "]"}], "]"}]}], "&"}], 
+       ")"}], ",", "\"\<NN\>\"", ",", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"\"\<N = \>\"", "<>", 
+         RowBox[{"ToString", "[", 
+          RowBox[{"#", "[", "\"\<NN\>\"", "]"}], "]"}]}], "&"}], ")"}], ",", 
+      "_", ",", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"ToString", "[", 
+         RowBox[{"#", "[", "key", "]"}], "]"}], "&"}], ")"}]}], "]"}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"sweepLegend", "[", 
+     RowBox[{"labels_List", ",", "styles_List", ",", "fs_", ",", "ms_"}], 
+     "]"}], ":=", 
+    RowBox[{"LineLegend", "[", 
+     RowBox[{"styles", ",", 
+      RowBox[{"MaTeX`MaTeX", "[", 
+       RowBox[{"labels", ",", 
+        RowBox[{"FontSize", "->", "fs"}]}], "]"}], ",", 
+      RowBox[{"LegendMarkerSize", "->", "ms"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"absMismatches", "[", "rows_List", "]"}], ":=", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Append", "[", 
+        RowBox[{"#", ",", 
+         RowBox[{"\"\<Mismatches\>\"", "->", 
+          RowBox[{"Abs", "[", 
+           RowBox[{"#", "[", "\"\<Mismatches\>\"", "]"}], "]"}]}]}], "]"}], 
+       "&"}], ")"}], "/@", "rows"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"exportPub", "[", 
+     RowBox[{"obj_", ",", "name_"}], "]"}], ":=", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{"StringQ", "[", "name", "]"}], ",", 
+      RowBox[{
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", 
+          RowBox[{"DirectoryQ", "[", "$PubFigureDirectory", "]"}]}], ",", 
+         RowBox[{"CreateDirectory", "[", "$PubFigureDirectory", "]"}]}], 
+        "]"}], ";", 
+       RowBox[{"Export", "[", 
+        RowBox[{
+         RowBox[{"FileNameJoin", "[", 
+          RowBox[{"{", 
+           RowBox[{"$PubFigureDirectory", ",", 
+            RowBox[{"name", "<>", "\"\<.pdf\>\""}]}], "}"}], "]"}], ",", 
+         "obj", ",", "\"\<pdf\>\""}], "]"}]}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"sweepPanel", "[", 
+     RowBox[{"rows_", ",", "lm_", ",", 
+      RowBox[{"{", 
+       RowBox[{"c1_", ",", "c2_"}], "}"}], ",", "styles_", ",", "title_", ",",
+       "fs_", ",", 
+      RowBox[{"scale_String", ":", "\"\<Log\>\""}], ",", "plotOpts___"}], 
+     "]"}], ":=", 
+    RowBox[{"With", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"p", "=", 
+        RowBox[{"SweepPlotNoLegend", "[", 
+         RowBox[{
+          RowBox[{"absMismatches", "[", "rows", "]"}], ",", "lm", ",", "c1", ",",
+           "c2", ",", "scale", ",", "plotOpts", ",", "\n", 
+          RowBox[{"PlotStyle", "->", "styles"}], ",", 
+          RowBox[{"\"\<FileBaseName\>\"", "->", "None"}]}], "]"}]}], "}"}], ",",
+       "\n", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"title", "===", "None"}], "||", 
+         RowBox[{"title", "===", "\"\<\>\""}]}], ",", "p", ",", "\n", 
+        RowBox[{"Show", "[", 
+         RowBox[{"p", ",", 
+          RowBox[{"PlotLabel", "->", 
+           RowBox[{"Style", "[", 
+            RowBox[{"title", ",", 
+             RowBox[{"FontFamily", "->", "\"\<Computer Modern\>\""}], ",", 
+             RowBox[{"FontSize", "->", "fs"}]}], "]"}]}]}], "]"}]}], "]"}]}], 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "SweepFigure", "]"}], "=", 
+    RowBox[{"{", "\n", 
+     RowBox[{
+      RowBox[{"\"\<Scale\>\"", "->", "\"\<Log\>\""}], ",", "\n", 
+      RowBox[{"\"\<Title\>\"", "->", "None"}], ",", "\n", 
+      RowBox[{"\"\<Configs\>\"", "->", "Automatic"}], ",", "\n", 
+      RowBox[{"\"\<ColorScheme\>\"", ":>", 
+       RowBox[{"{", 
+        RowBox[{"infernoColors", ",", "$sweepRange"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<LineThickness\>\"", ":>", "$lineThickness"}], ",", "\n", 
+      RowBox[{"\"\<PanelFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+      RowBox[{"\"\<LegendPos\>\"", "->", "Right"}], ",", "\n", 
+      RowBox[{"\"\<FileBaseName\>\"", "->", "None"}]}], "}"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"SweepFigure", "[", 
+    RowBox[{"rows_List", ",", 
+     RowBox[{"lm", ":", 
+      RowBox[{"{", 
+       RowBox[{"_Integer", ",", "_Integer"}], "}"}]}], ",", "orbit_String", ",",
+      "part_String", ",", "key_String", ",", 
+     RowBox[{"opts___", "?", "OptionQ"}]}], "]"}], ":=", "\n", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "own", ",", "plotOpts", ",", "ov", ",", "cfgs", ",", "styles", ",", 
+       "legend", ",", "panel", ",", "out"}], "}"}], ",", "\n", 
+     RowBox[{
+      RowBox[{"own", "=", 
+       RowBox[{"FilterRules", "[", 
+        RowBox[{
+         RowBox[{"{", "opts", "}"}], ",", 
+         RowBox[{"Options", "[", "SweepFigure", "]"}]}], "]"}]}], ";", "\n", 
+      RowBox[{"plotOpts", "=", 
+       RowBox[{"FilterRules", "[", 
+        RowBox[{
+         RowBox[{"{", "opts", "}"}], ",", 
+         RowBox[{"Except", "[", 
+          RowBox[{"Options", "[", "SweepFigure", "]"}], "]"}]}], "]"}]}], ";",
+       "\n", 
+      RowBox[{
+       RowBox[{"ov", "[", "name_", "]"}], ":=", 
+       RowBox[{"OptionValue", "[", 
+        RowBox[{"SweepFigure", ",", "own", ",", "name"}], "]"}]}], ";", "\n", 
+      
+      RowBox[{"cfgs", "=", 
+       RowBox[{"Replace", "[", 
+        RowBox[{
+         RowBox[{"ov", "[", "\"\<Configs\>\"", "]"}], ",", 
+         RowBox[{"Automatic", ":>", 
+          RowBox[{"sweepConfigs", "[", 
+           RowBox[{"orbit", ",", "part", ",", "key"}], "]"}]}]}], "]"}]}], ";",
+       "\n", 
+      RowBox[{"styles", "=", 
+       RowBox[{"sweepStyles", "[", 
+        RowBox[{
+         RowBox[{"ov", "[", "\"\<ColorScheme\>\"", "]"}], ",", 
+         RowBox[{"Length", "[", "rows", "]"}], ",", 
+         RowBox[{"ov", "[", "\"\<LineThickness\>\"", "]"}]}], "]"}]}], ";", 
+      "\n", 
+      RowBox[{"legend", "=", 
+       RowBox[{"sweepLegend", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"paramLabelFn", "[", "key", "]"}], "/@", "rows"}], ",", 
+         "styles", ",", 
+         RowBox[{"ov", "[", "\"\<LegendFontSize\>\"", "]"}], ",", 
+         RowBox[{"ov", "[", "\"\<LegendMarkerSize\>\"", "]"}]}], "]"}]}], ";",
+       "\n", 
+      RowBox[{"panel", "=", 
+       RowBox[{"sweepPanel", "[", 
+        RowBox[{"rows", ",", "lm", ",", "cfgs", ",", "styles", ",", 
+         RowBox[{"ov", "[", "\"\<Title\>\"", "]"}], ",", 
+         RowBox[{"ov", "[", "\"\<PanelFontSize\>\"", "]"}], ",", 
+         RowBox[{"ov", "[", "\"\<Scale\>\"", "]"}], ",", 
+         RowBox[{"Sequence", "@@", "plotOpts"}]}], "]"}]}], ";", "\n", 
+      RowBox[{"out", "=", 
+       RowBox[{"Legended", "[", 
+        RowBox[{"panel", ",", 
+         RowBox[{"Placed", "[", 
+          RowBox[{"legend", ",", 
+           RowBox[{"ov", "[", "\"\<LegendPos\>\"", "]"}]}], "]"}]}], "]"}]}], 
+      ";", "\n", 
+      RowBox[{"exportPub", "[", 
+       RowBox[{"out", ",", 
+        RowBox[{"ov", "[", "\"\<FileBaseName\>\"", "]"}]}], "]"}], ";", "\n", 
+      "out"}]}], "]"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006139679330681*^9, 4.006139789375743*^9}},
+ CellLabel->"In[35]:=",ExpressionUUID->"15a3bc33-32fd-4b08-9ab8-663f536c7bcf"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "MismatchGroupFigure", "]"}], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\"\<LM\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"2", ",", "2"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<Orbits\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"\"\<homoclinic\>\"", ",", "\"\<homoclinic\>\""}], "}"}]}], ",",
+       "\n", 
+      RowBox[{"\"\<Parts\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"\"\<In\>\"", ",", "\"\<Up\>\""}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<ParamKey\>\"", "->", "\"\<dw\>\""}], ",", "\n", 
+      RowBox[{"\"\<Titles\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"\"\<In\>\"", ",", "\"\<Up\>\""}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<Scale\>\"", "->", "\"\<Log\>\""}], ",", "\n", 
+      RowBox[{"\"\<ColorScheme\>\"", ":>", 
+       RowBox[{"{", 
+        RowBox[{"infernoColors", ",", "$sweepRange"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<LineThickness\>\"", ":>", "$lineThickness"}], ",", "\n", 
+      RowBox[{"\"\<PanelFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+      RowBox[{"\"\<ImageWidth\>\"", "->", "1150"}], ",", "\n", 
+      RowBox[{"\"\<Spacings\>\"", "->", "20"}], ",", "\n", 
+      RowBox[{"\"\<FileBaseName\>\"", "->", "None"}]}], "}"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"MismatchGroupFigure", "::", "len"}], 
+   "=", "\"\<The two sweeps have `1` and `2` rows: the shared legend would \
+not match both panels.\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"MismatchGroupFigure", "[", 
+    RowBox[{"rows1_List", ",", "rows2_List", ",", 
+     RowBox[{"opts", ":", 
+      RowBox[{"OptionsPattern", "[", "]"}]}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "key", ",", "lm", ",", "fs", ",", "scale", ",", "styles", ",", "legend",
+        ",", "panels", ",", "combo"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Length", "[", "rows1", "]"}], "=!=", 
+         RowBox[{"Length", "[", "rows2", "]"}]}], ",", 
+        RowBox[{
+         RowBox[{"Message", "[", 
+          RowBox[{
+           RowBox[{"MismatchGroupFigure", "::", "len"}], ",", 
+           RowBox[{"Length", "[", "rows1", "]"}], ",", 
+           RowBox[{"Length", "[", "rows2", "]"}]}], "]"}], ";", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}]}], "]"}], ";", 
+      RowBox[{"key", "=", 
+       RowBox[{"OptionValue", "[", "\"\<ParamKey\>\"", "]"}]}], ";", 
+      RowBox[{"lm", "=", 
+       RowBox[{"OptionValue", "[", "\"\<LM\>\"", "]"}]}], ";", 
+      RowBox[{"fs", "=", 
+       RowBox[{"OptionValue", "[", "\"\<PanelFontSize\>\"", "]"}]}], ";", 
+      RowBox[{"scale", "=", 
+       RowBox[{"OptionValue", "[", "\"\<Scale\>\"", "]"}]}], ";", 
+      RowBox[{"styles", "=", 
+       RowBox[{"sweepStyles", "[", 
+        RowBox[{
+         RowBox[{"OptionValue", "[", "\"\<ColorScheme\>\"", "]"}], ",", 
+         RowBox[{"Length", "[", "rows1", "]"}], ",", 
+         RowBox[{"OptionValue", "[", "\"\<LineThickness\>\"", "]"}]}], 
+        "]"}]}], ";", 
+      RowBox[{"legend", "=", 
+       RowBox[{"sweepLegend", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"paramLabelFn", "[", "key", "]"}], "/@", "rows1"}], ",", 
+         "styles", ",", 
+         RowBox[{"OptionValue", "[", "\"\<LegendFontSize\>\"", "]"}], ",", 
+         RowBox[{"OptionValue", "[", "\"\<LegendMarkerSize\>\"", "]"}]}], 
+        "]"}]}], ";", 
+      RowBox[{"panels", "=", 
+       RowBox[{"MapThread", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"sweepPanel", "[", 
+           RowBox[{"#1", ",", "lm", ",", 
+            RowBox[{"sweepConfigs", "[", 
+             RowBox[{"#2", ",", "#3", ",", "key"}], "]"}], ",", "styles", ",",
+             "#4", ",", "fs", ",", "scale"}], "]"}], "&"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"rows1", ",", "rows2"}], "}"}], ",", 
+           RowBox[{"OptionValue", "[", "\"\<Orbits\>\"", "]"}], ",", 
+           RowBox[{"OptionValue", "[", "\"\<Parts\>\"", "]"}], ",", 
+           RowBox[{"OptionValue", "[", "\"\<Titles\>\"", "]"}]}], "}"}]}], 
+        "]"}]}], ";", 
+      RowBox[{"combo", "=", 
+       RowBox[{"Legended", "[", 
+        RowBox[{
+         RowBox[{"GraphicsRow", "[", 
+          RowBox[{"panels", ",", 
+           RowBox[{"ImageSize", "->", 
+            RowBox[{"OptionValue", "[", "\"\<ImageWidth\>\"", "]"}]}], ",", 
+           RowBox[{"Spacings", "->", 
+            RowBox[{"OptionValue", "[", "\"\<Spacings\>\"", "]"}]}]}], "]"}], 
+         ",", "legend"}], "]"}]}], ";", 
+      RowBox[{"exportPub", "[", 
+       RowBox[{"combo", ",", 
+        RowBox[{"OptionValue", "[", "\"\<FileBaseName\>\"", "]"}]}], "]"}], ";",
+       "combo"}]}], "]"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006139794002634*^9, 4.006139819950583*^9}},
+ CellLabel->"In[48]:=",ExpressionUUID->"9b5e5d61-0163-4475-8822-b1ad180fc07d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figures of Paper II", "Section",ExpressionUUID->"1c79be72-5683-4303-b245-352b38f9ded4"],
+
+Cell["\<\
+Each figure shows the mismatch of the (2,2) mode with its reference waveform \
+for e\[Star] = 0.1, ..., 0.9, one curve per test setting. The sweeps are \
+computed first, then drawn and exported; each sweep runs for several minutes.\
+\
+\>", "Text",ExpressionUUID->"40e70e63-1b91-4793-b358-c2044dd99a26"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"evals", "=", 
+   RowBox[{"Range", "[", 
+    RowBox[{
+     RowBox[{"1", "/", "10"}], ",", 
+     RowBox[{"9", "/", "10"}], ",", 
+     RowBox[{"1", "/", "10"}]}], "]"}]}], ";"}]], "Code",
+ CellLabel->"In[51]:=",ExpressionUUID->"963d190e-6196-4c14-9103-1df5935bff23"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Figure 6: homoclinic orbit, convergence in \[CapitalDelta]\[Omega] at fixed N \
+= 21\
+\>", "Subsection",ExpressionUUID->"aa1ae821-b9b8-42fb-9558-ccf2c0d225c3"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"settingsHomoDW", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "100"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "200"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "250"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "500"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "1000"}], ",", "21"}], "}"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rowsHomo22", "=", 
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "2", ",", "2", ",", "evals", ",", "\"\<In\>\"", ",", "\"\<homoclinic\>\"",
+      ",", "settingsHomoDW"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rowsHomoUP22", "=", 
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "2", ",", "2", ",", "evals", ",", "\"\<Up\>\"", ",", "\"\<homoclinic\>\"",
+      ",", "settingsHomoDW"}], "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[53]:=",ExpressionUUID->"142bac91-a939-4e34-ab8d-95c29cfcf550"],
+
+Cell[BoxData[
+ RowBox[{"figDWHomoInUp", "=", 
+  RowBox[{"MismatchGroupFigure", "[", 
+   RowBox[{"rowsHomo22", ",", "rowsHomoUP22", ",", 
+    RowBox[{"\"\<LM\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"2", ",", "2"}], "}"}]}], ",", "\n", 
+    RowBox[{"\"\<Orbits\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<homoclinic\>\"", ",", "\"\<homoclinic\>\""}], "}"}]}], ",",
+     "\n", 
+    RowBox[{"\"\<Parts\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<Up\>\""}], "}"}]}], ",", "\n", 
+    RowBox[{"\"\<Titles\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<\>\"", ",", "\"\<\>\""}], "}"}]}], ",", "\n", 
+    RowBox[{"\"\<ParamKey\>\"", "->", "\"\<dw\>\""}], ",", "\n", 
+    RowBox[{"\"\<Spacings\>\"", "->", "20"}], ",", "\n", 
+    RowBox[{"\"\<ImageWidth\>\"", "->", "1250"}], ",", "\n", 
+    RowBox[{"\"\<FileBaseName\>\"", 
+     "->", "\"\<sweep_dw_22_homo_In_Up\>\""}]}], "]"}]}]], "Code",
+ CellChangeTimes->{{4.006139835028442*^9, 4.006139846528708*^9}},
+ CellLabel->"In[56]:=",ExpressionUUID->"ab5efade-dd6b-4320-9e34-fa1c96dbef40"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Figure 7: homoclinic orbit, convergence in N at fixed \[CapitalDelta]\[Omega] \
+= 1/2000\
+\>", "Subsection",ExpressionUUID->"b7670385-9129-4f87-9f62-f6cfbab22052"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"settingsHomoNN", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "3"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "6"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "9"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "15"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "18"}], "}"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rowsHomo22NN", "=", 
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "2", ",", "2", ",", "evals", ",", "\"\<In\>\"", ",", "\"\<homoclinic\>\"",
+      ",", "settingsHomoNN"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rowsHomoUP22NN", "=", 
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "2", ",", "2", ",", "evals", ",", "\"\<Up\>\"", ",", "\"\<homoclinic\>\"",
+      ",", "settingsHomoNN"}], "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[65]:=",ExpressionUUID->"3c774b0d-1b0a-49b2-90c1-7f905b95bcc9"],
+
+Cell[BoxData[
+ RowBox[{"figNNHomoInUp", "=", 
+  RowBox[{"MismatchGroupFigure", "[", 
+   RowBox[{"rowsHomo22NN", ",", "rowsHomoUP22NN", ",", "\n", 
+    RowBox[{"\"\<LM\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"2", ",", "2"}], "}"}]}], ",", "\n", 
+    RowBox[{"\"\<Orbits\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<homoclinic\>\"", ",", "\"\<homoclinic\>\""}], "}"}]}], ",",
+     "\n", 
+    RowBox[{"\"\<Parts\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<Up\>\""}], "}"}]}], ",", "\n", 
+    RowBox[{"\"\<Titles\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<\>\"", ",", "\"\<\>\""}], "}"}]}], ",", "\n", 
+    RowBox[{"\"\<ParamKey\>\"", "->", "\"\<NN\>\""}], ",", "\n", 
+    RowBox[{"\"\<FileBaseName\>\"", 
+     "->", "\"\<sweep_NN_22_homo_In_Up\>\""}]}], "]"}]}]], "Code",
+ CellChangeTimes->{{4.006139903533601*^9, 4.006139913484007*^9}},
+ CellLabel->"In[68]:=",ExpressionUUID->"c9f79554-8e35-405c-ad3a-c4ff736742f0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figure 8: critical plunge, convergence in \[CapitalDelta]\[Omega] at \
+fixed N = 12", "Subsection",ExpressionUUID->"9d23456c-6b7c-412d-b89a-\
+1a0e07fb22e7"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"settingsPlungeDW", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "100"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "200"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "250"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "500"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "1000"}], ",", "12"}], "}"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rowsPlunge22", "=", 
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "2", ",", "2", ",", "evals", ",", "\"\<In\>\"", ",", "\"\<plunge\>\"", ",",
+      "settingsPlungeDW"}], "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[69]:=",ExpressionUUID->"7e15c5ee-c30d-4aea-a678-0b3e5fac1881"],
+
+Cell[BoxData[
+ RowBox[{"figDWPlunge", "=", 
+  RowBox[{"SweepFigure", "[", 
+   RowBox[{"rowsPlunge22", ",", 
+    RowBox[{"{", 
+     RowBox[{"2", ",", "2"}], "}"}], ",", "\"\<plunge\>\"", ",", "\"\<In\>\"",
+     ",", "\"\<dw\>\"", ",", "\n", 
+    RowBox[{"\"\<ImageWidth\>\"", "->", "640"}], ",", "\n", 
+    RowBox[{"\"\<FileBaseName\>\"", 
+     "->", "\"\<sweep_dw_22_In_critical\>\""}]}], "]"}]}]], "Code",
+ CellChangeTimes->{{4.006139928767283*^9, 4.006139931068944*^9}},
+ CellLabel->"In[71]:=",ExpressionUUID->"f154be54-1f3a-4026-95c8-d44ea6209c76"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Figure 9: critical plunge, convergence in N at fixed \[CapitalDelta]\[Omega] \
+= 1/2000\
+\>", "Subsection",ExpressionUUID->"27a3b141-87c3-4e32-8ec4-d9c7524ef2cc"],
+
+Cell["\<\
+N sets the frequency band that is kept: the spectrum is truncated where |\
+\[Alpha](\[Omega])| falls below |\[Alpha](m\[CapitalOmega]\[Star])| 10^-N \
+(Paper II, Eq. 84). A smaller N gives a cheaper waveform.\
+\>", "Text",ExpressionUUID->"3f930fd4-f439-47e9-b07a-a04d9b23853c"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"settingsPlungeNN", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "2"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "4"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "6"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "8"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "2000"}], ",", "10"}], "}"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"rowsPlunge22NN", "=", 
+   RowBox[{"MismatchSweep", "[", 
+    RowBox[{
+    "2", ",", "2", ",", "evals", ",", "\"\<In\>\"", ",", "\"\<plunge\>\"", ",",
+      "settingsPlungeNN"}], "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[72]:=",ExpressionUUID->"a87536bc-e8a7-4509-94a1-e8e880c5d9d6"],
+
+Cell[BoxData[
+ RowBox[{"figNNPlunge", "=", 
+  RowBox[{"SweepFigure", "[", 
+   RowBox[{"rowsPlunge22NN", ",", 
+    RowBox[{"{", 
+     RowBox[{"2", ",", "2"}], "}"}], ",", "\"\<plunge\>\"", ",", "\"\<In\>\"",
+     ",", "\"\<NN\>\"", ",", "\n", 
+    RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+    RowBox[{"\"\<FileBaseName\>\"", 
+     "->", "\"\<sweep_NN_22_In_critical\>\""}]}], "]"}]}]], "Code",
+ CellChangeTimes->{{4.006139944854514*^9, 4.0061399468160973`*^9}},
+ CellLabel->"In[74]:=",ExpressionUUID->"663228f9-864a-4987-bf6b-90706ad678cf"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Mismatch statements of Paper II, Secs. V B and V C (all modes)\
+\>", "Section",ExpressionUUID->"5aec3f53-930a-47c9-a949-95d2ec4be20f"],
+
+Cell["\<\
+Secs. V B and V C of Paper II also state which \[CapitalDelta]\[Omega] and N \
+reach the target mismatch 10^-5 for the other modes: \[ScriptL] \[LessEqual] \
+8 for the homoclinic orbit (infinity and horizon), \[ScriptL] \[LessEqual] 6 \
+for the critical plunge. These statements come from the same sweeps run on \
+every mode (\[ScriptL], m) with 1 \[LessEqual] m \[LessEqual] \[ScriptL]. For \
+the critical plunge, the sweeps are done both on the analysis window and on \
+the short window u \[Element] [-20, 130] around the merger and ringdown. \
+SweepSummary gives, for each mode and setting, the largest mismatch over e\
+\[Star] and the eccentricity where it occurs; the full lists are in the \
+returned associations.
+
+These sweeps run for many hours and are skipped unless $RunAllModeSweeps is \
+set to True.\
+\>", "Text",ExpressionUUID->"76fe5978-d2b3-4e83-a9a9-962a7a339fbd"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"$RunAllModeSweeps", "=", "True"}], ";"}]], "Code",
+ CellChangeTimes->{{4.006141411241035*^9, 4.006141413547851*^9}},
+ CellLabel->"In[80]:=",ExpressionUUID->"e01f996c-7f49-4b22-b060-8b068bb312f8"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"AllModesSweep", "[", 
+    RowBox[{
+    "part_", ",", "orbit_", ",", "lmax_", ",", "elist_", ",", "settings_", ",", 
+     RowBox[{"window_", ":", "Automatic"}]}], "]"}], ":=", "\n", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"ls", ",", "modes"}], "}"}], ",", "\n", 
+     RowBox[{
+      RowBox[{"ls", "=", 
+       RowBox[{"AvailableModes", "[", 
+        RowBox[{"part", ",", "orbit", ",", 
+         RowBox[{"Range", "[", 
+          RowBox[{"2", ",", "lmax"}], "]"}], ",", "elist"}], "]"}]}], ";", 
+      "\n", 
+      RowBox[{"modes", "=", 
+       RowBox[{"Flatten", "[", 
+        RowBox[{
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"l", ",", "m"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"l", ",", "ls"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"m", ",", "1", ",", "l"}], "}"}]}], "]"}], ",", "1"}], 
+        "]"}]}], ";", "\n", 
+      RowBox[{"Association", "@", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"mode", "->", 
+          RowBox[{"With", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"rows", "=", 
+              RowBox[{"MismatchSweep", "[", 
+               RowBox[{
+                RowBox[{"mode", "[", 
+                 RowBox[{"[", "1", "]"}], "]"}], ",", 
+                RowBox[{"mode", "[", 
+                 RowBox[{"[", "2", "]"}], "]"}], ",", "elist", ",", "part", ",",
+                 "orbit", ",", "settings", ",", 
+                RowBox[{"1", "/", "10"}], ",", "window"}], "]"}]}], "}"}], ",",
+             "\n", 
+            RowBox[{
+             RowBox[{"DataReader`ClearPsiCache", "[", "]"}], ";", "\n", 
+             "rows"}]}], "]"}]}], ",", 
+         RowBox[{"{", 
+          RowBox[{"mode", ",", "modes"}], "}"}]}], "]"}]}]}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"SweepSummary", "[", "res_Association", "]"}], ":=", 
+   RowBox[{"Grid", "[", 
+    RowBox[{
+     RowBox[{"Prepend", "[", 
+      RowBox[{
+       RowBox[{"Flatten", "[", 
+        RowBox[{
+         RowBox[{"KeyValueMap", "[", 
+          RowBox[{
+           RowBox[{"Function", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"mode", ",", "rows"}], "}"}], ",", "\n", 
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{"rows", "===", "$Failed"}], ",", 
+               RowBox[{"{", 
+                RowBox[{"{", 
+                 RowBox[{
+                 "mode", ",", "\"\<-\>\"", ",", "\"\<-\>\"", 
+                  ",", "\"\<failed\>\"", ",", "\"\<-\>\""}], "}"}], "}"}], ",", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"mode", ",", 
+                   RowBox[{"ToString", "[", 
+                    RowBox[{
+                    RowBox[{"#", "[", "\"\<dw\>\"", "]"}], ",", "InputForm"}],
+                     "]"}], ",", 
+                   RowBox[{"#", "[", "\"\<NN\>\"", "]"}], ",", "\n", 
+                   RowBox[{"ScientificForm", "[", 
+                    RowBox[{
+                    RowBox[{"N", "@", 
+                    RowBox[{"#", "[", "\"\<Max\>\"", "]"}]}], ",", "3"}], 
+                    "]"}], ",", 
+                   RowBox[{"#", "[", "\"\<MaxAt\>\"", "]"}]}], "}"}], "&"}], "/@",
+                 "rows"}]}], "]"}]}], "]"}], ",", "res"}], "]"}], ",", "1"}], 
+        "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<(l, m)\>\"", ",", "\"\<\[CapitalDelta]\[Omega]\>\"", 
+         ",", "\"\<N\>\"", ",", "\"\<max \[ScriptCapitalM]\>\"", 
+         ",", "\"\<at e\>\""}], "}"}]}], "]"}], ",", "\n", 
+     RowBox[{"Frame", "->", "All"}], ",", "\n", 
+     RowBox[{"Alignment", "->", "Left"}]}], "]"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006140021746592*^9, 4.006140079028379*^9}},
+ CellLabel->"In[81]:=",ExpressionUUID->"6f346894-f33c-49fe-b886-d52a6cffda03"],
+
+Cell[CellGroupData[{
+
+Cell["Homoclinic orbit: \[CapitalDelta]\[Omega], all modes with \[ScriptL] \
+\[LessEqual] 8", "Subsection",ExpressionUUID->"f71db7e7-ef1e-4c1a-8ce1-\
+c6a7209b0610"],
+
+Cell[BoxData[
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"TrueQ", "[", "$RunAllModeSweeps", "]"}], ",", "\n", 
+   RowBox[{
+    RowBox[{"allHomoInDW", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<homoclinic\>\"", ",", "8", ",", "evals",
+        ",", "settingsHomoDW"}], "]"}]}], ";", "\n", 
+    RowBox[{"allHomoUpDW", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<Up\>\"", ",", "\"\<homoclinic\>\"", ",", "8", ",", "evals",
+        ",", "settingsHomoDW"}], "]"}]}], ";", "\n", 
+    RowBox[{"Column", "[", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Infinity\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allHomoInDW", "]"}], 
+       ",", "\"\<Horizon\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allHomoUpDW", "]"}]}], "}"}], "]"}]}]}], 
+  "]"}]], "Code",
+ CellChangeTimes->{{4.0061404815580263`*^9, 4.0061404879177637`*^9}},
+ CellLabel->"In[83]:=",ExpressionUUID->"dcea25aa-5658-44f8-aaa2-3bbe817fcf0f"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Homoclinic orbit: N, all modes with \[ScriptL] \[LessEqual] 8", \
+"Subsection",ExpressionUUID->"08aba522-0f9b-4e4f-af48-86ee9063e4b9"],
+
+Cell[BoxData[
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"TrueQ", "[", "$RunAllModeSweeps", "]"}], ",", "\n", 
+   RowBox[{
+    RowBox[{"allHomoInNN", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<homoclinic\>\"", ",", "8", ",", "evals",
+        ",", "settingsHomoNN"}], "]"}]}], ";", "\n", 
+    RowBox[{"allHomoUpNN", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<Up\>\"", ",", "\"\<homoclinic\>\"", ",", "8", ",", "evals",
+        ",", "settingsHomoNN"}], "]"}]}], ";", "\n", "\n", 
+    RowBox[{"Column", "[", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Infinity\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allHomoInNN", "]"}], 
+       ",", "\"\<Horizon\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allHomoUpNN", "]"}]}], "}"}], "]"}]}]}], 
+  "]"}]], "Code",
+ CellChangeTimes->{{4.006140507968972*^9, 4.006140527210334*^9}},
+ CellLabel->"In[84]:=",ExpressionUUID->"d40e5833-8e0d-4631-93d8-b458cfcea259"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Critical plunge: \[CapitalDelta]\[Omega], all modes with \[ScriptL] \
+\[LessEqual] 6", "Subsection",ExpressionUUID->"39d5f38b-218d-4fbe-ba2b-\
+34937df894bd"],
+
+Cell[BoxData[
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"TrueQ", "[", "$RunAllModeSweeps", "]"}], ",", "\n", 
+   RowBox[{
+    RowBox[{"allPlungeDW", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<plunge\>\"", ",", "6", ",", "evals", ",",
+        "settingsPlungeDW"}], "]"}]}], ";", "\n", 
+    RowBox[{"allPlungeDWShort", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<plunge\>\"", ",", "6", ",", "evals", ",",
+        "settingsPlungeDW", ",", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "20"}], ",", "130"}], "}"}]}], "]"}]}], ";", "\n", "\n", 
+    RowBox[{"Column", "[", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Analysis window\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allPlungeDW", "]"}], 
+       ",", "\"\<Window [-20, 130]\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allPlungeDWShort", "]"}]}], "}"}], 
+     "]"}]}]}], "]"}]], "Code",
+ CellChangeTimes->{{4.006140518066616*^9, 4.0061405250408897`*^9}},
+ CellLabel->"In[85]:=",ExpressionUUID->"07d2162d-874b-4c7f-b02d-ff28a897de57"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"settingsPlungeDW2", "=", 
+   RowBox[{"{", " ", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "25"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "50"}], ",", "12"}], "}"}]}], "}"}]}], ";"}]], "Code",\
+
+ CellChangeTimes->{{4.006221740570984*^9, 4.006221757439336*^9}, 
+   4.0062225858988857`*^9},ExpressionUUID->"31c9cd3f-efe0-4a2e-99a3-\
+26eea67ecfb0"],
+
+Cell[BoxData[
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"TrueQ", "[", "$RunAllModeSweeps", "]"}], ",", "\n", 
+   RowBox[{
+    RowBox[{"allPlungeDW2", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<plunge\>\"", ",", "6", ",", "evals", ",",
+        "settingsPlungeDW2"}], "]"}]}], ";", "\n", 
+    RowBox[{"allPlungeDWShort2", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<plunge\>\"", ",", "6", ",", "evals", ",",
+        "settingsPlungeDW2", ",", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "20"}], ",", "130"}], "}"}]}], "]"}]}], ";", "\n", "\n", 
+    RowBox[{"Column", "[", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Analysis window\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allPlungeDW2", "]"}], 
+       ",", "\"\<Window [-20, 130]\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allPlungeDWShort2", "]"}]}], "}"}], 
+     "]"}]}]}], "]"}]], "Code",
+ CellChangeTimes->{{4.0062217765345078`*^9, 4.0062217872440977`*^9}, {
+  4.006222588402239*^9, 
+  4.006222589712843*^9}},ExpressionUUID->"375edbc0-c533-41a0-ace8-\
+97041eb21ce9"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Critical plunge: N, all modes with \[ScriptL] \[LessEqual] 6", \
+"Subsection",ExpressionUUID->"04e30c6f-bfc8-404d-bd08-26783dd4fd7a"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"evalsPlungeNN", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"1", "/", "10"}], ",", 
+     RowBox[{"3", "/", "10"}], ",", 
+     RowBox[{"4", "/", "10"}], ",", 
+     RowBox[{"5", "/", "10"}], ",", 
+     RowBox[{"6", "/", "10"}], ",", 
+     RowBox[{"7", "/", "10"}], ",", 
+     RowBox[{"8", "/", "10"}], ",", 
+     RowBox[{"9", "/", "10"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"TrueQ", "[", "$RunAllModeSweeps", "]"}], ",", "\n", 
+   RowBox[{
+    RowBox[{"allPlungeNN", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<plunge\>\"", ",", "6", ",", 
+       "evalsPlungeNN", ",", "settingsPlungeNN"}], "]"}]}], ";", "\n", 
+    RowBox[{"allPlungeNNShort", "=", 
+     RowBox[{"AllModesSweep", "[", 
+      RowBox[{"\"\<In\>\"", ",", "\"\<plunge\>\"", ",", "6", ",", 
+       "evalsPlungeNN", ",", "settingsPlungeNN", ",", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "20"}], ",", "130"}], "}"}]}], "]"}]}], ";", "\n", "\n", 
+    RowBox[{"Column", "[", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Analysis window\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allPlungeNN", "]"}], 
+       ",", "\"\<Window [-20, 130]\>\"", ",", 
+       RowBox[{"SweepSummary", "[", "allPlungeNNShort", "]"}]}], "}"}], 
+     "]"}]}]}], "]"}]}], "Code",
+ CellChangeTimes->{{4.006140531584206*^9, 4.006140537324492*^9}},
+ CellLabel->"In[86]:=",ExpressionUUID->"0caa4b34-bcfd-4071-b36a-1885174f2826"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Detailed mismatch tables (optional, long)", "Section",ExpressionUUID->"221f431a-3126-492c-86ed-2d634c75d151"],
+
+Cell["\<\
+This section computes the mismatch with the reference waveform for any orbit, \
+boundary, set of modes, eccentricities and test settings {\[CapitalDelta]\
+\[Omega], N}, and prints two tables per mode: a summary per setting (largest \
+mismatch over the eccentricities, where it occurs, the analysis window there, \
+the largest edge level of the inverse transforms), and the full table of \
+mismatches, one row per setting and one column per eccentricity. It is meant \
+for detailed checks and can run for hours; it does nothing unless \
+$RunDetailedTables is set to True.\
+\>", "Text",
+ CellChangeTimes->{{4.00614059228759*^9, 
+  4.006140593365863*^9}},ExpressionUUID->"67f4ed41-abff-4d68-868e-\
+fac57307094e"],
+
+Cell[CellGroupData[{
+
+Cell["Table functions", "Subsection",ExpressionUUID->"b1c440e1-ae88-473e-bc65-ae618c4b74b1"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"SweepGrid", "[", "rows_", "]"}], ":=", "\n", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{"rows", "===", "$Failed"}], ",", "\"\<sweep failed\>\"", ",", 
+      "\n", 
+      RowBox[{"Grid", "[", 
+       RowBox[{
+        RowBox[{"Prepend", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Function", "[", 
+            RowBox[{"r", ",", 
+             RowBox[{"Module", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"w", "=", 
+                 RowBox[{
+                  RowBox[{"First", "[", 
+                   RowBox[{"Select", "[", 
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<Windows\>\"", "]"}], ",", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"#", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], "==", 
+                    RowBox[{"r", "[", "\"\<MaxAt\>\"", "]"}]}], "&"}]}], 
+                    "]"}], "]"}], "[", 
+                  RowBox[{"[", "2", "]"}], "]"}]}], "}"}], ",", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"ToString", "[", 
+                  RowBox[{
+                   RowBox[{"r", "[", "\"\<dw\>\"", "]"}], ",", "InputForm"}], 
+                  "]"}], ",", "\n", 
+                 RowBox[{"r", "[", "\"\<NN\>\"", "]"}], ",", 
+                 RowBox[{"ScientificForm", "[", 
+                  RowBox[{
+                   RowBox[{"N", "@", 
+                    RowBox[{"r", "[", "\"\<Max\>\"", "]"}]}], ",", "3"}], 
+                  "]"}], ",", 
+                 RowBox[{"r", "[", "\"\<MaxAt\>\"", "]"}], ",", 
+                 RowBox[{"Row", "[", 
+                  RowBox[{"{", 
+                   RowBox[{"\"\<[\>\"", ",", 
+                    RowBox[{"NumberForm", "[", 
+                    RowBox[{
+                    RowBox[{"N", "@", 
+                    RowBox[{"w", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}]}], ",", "5"}], "]"}], 
+                    ",", "\"\<, \>\"", ",", 
+                    RowBox[{"NumberForm", "[", 
+                    RowBox[{
+                    RowBox[{"N", "@", 
+                    RowBox[{"w", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}]}], ",", "5"}], "]"}], 
+                    ",", "\"\<]\>\""}], "}"}], "]"}], ",", 
+                 RowBox[{"ScientificForm", "[", 
+                  RowBox[{
+                   RowBox[{"N", "@", 
+                    RowBox[{"r", "[", "\"\<MaxEdgeLevel\>\"", "]"}]}], ",", 
+                   "3"}], "]"}], ",", "\n", 
+                 RowBox[{"Row", "[", 
+                  RowBox[{"Riffle", "[", 
+                   RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<NotConvergedAt\>\"", "]"}], "=!=", 
+                    
+                    RowBox[{"{", "}"}]}], ",", 
+                    RowBox[{"\"\<edges not converged at e = \>\"", "<>", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<NotConvergedAt\>\"", "]"}], ",", 
+                    "InputForm"}], "]"}]}], ",", "Nothing"}], "]"}], ",", 
+                    "\n", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<PaddedAt\>\"", "]"}], "=!=", 
+                    RowBox[{"{", "}"}]}], ",", 
+                    RowBox[{"\"\<padded past the transform at e = \>\"", "<>", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<PaddedAt\>\"", "]"}], ",", 
+                    "InputForm"}], "]"}]}], ",", "Nothing"}], "]"}], ",", 
+                    "\n", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<MaximalWindowAt\>\"", "]"}], "=!=", 
+                    RowBox[{"{", "}"}]}], ",", 
+                    RowBox[{"\"\<widened to q = 1 at e = \>\"", "<>", 
+                    RowBox[{"ToString", "[", 
+                    RowBox[{
+                    RowBox[{"r", "[", "\"\<MaximalWindowAt\>\"", "]"}], ",", 
+                    "InputForm"}], "]"}]}], ",", "Nothing"}], "]"}]}], "}"}], 
+                    ",", "\"\<; \>\""}], "]"}], "]"}]}], "}"}]}], "]"}]}], 
+            "]"}], "/@", "rows"}], ",", 
+          RowBox[{"{", 
+           
+           RowBox[{"\"\<\[CapitalDelta]\[Omega]\>\"", ",", "\"\<N\>\"", 
+            ",", "\"\<max \[ScriptCapitalM]\>\"", ",", "\"\<at e\>\"", 
+            ",", "\"\<window at that e\>\"", ",", "\"\<max edge level\>\"", 
+            ",", "\"\<notes\>\""}], "}"}]}], "]"}], ",", "\n", 
+        RowBox[{"Frame", "->", "All"}], ",", "\n", 
+        RowBox[{"Alignment", "->", "Left"}], ",", "\n", 
+        RowBox[{"Background", "->", 
+         RowBox[{"{", 
+          RowBox[{"None", ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", "None"}], "}"}]}], 
+          "}"}]}]}], "]"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"MismatchTable", "[", "rows_", "]"}], ":=", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{"rows", "===", "$Failed"}], ",", "\"\<sweep failed\>\"", ",", 
+      "\n", 
+      RowBox[{"Grid", "[", 
+       RowBox[{
+        RowBox[{"Prepend", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"Join", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"ToString", "[", 
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<dw\>\"", "]"}], ",", "InputForm"}], 
+                 "]"}], ",", 
+                RowBox[{"#", "[", "\"\<NN\>\"", "]"}]}], "}"}], ",", "\n", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"ScientificForm", "[", 
+                 RowBox[{
+                  RowBox[{"N", "@", "#"}], ",", "3"}], "]"}], "&"}], "/@", 
+               RowBox[{
+                RowBox[{"#", "[", "\"\<Mismatches\>\"", "]"}], "[", 
+                RowBox[{"[", 
+                 RowBox[{"All", ",", "2"}], "]"}], "]"}]}]}], "]"}], "&"}], "/@",
+            "rows"}], ",", 
+          RowBox[{"Join", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"\"\<\[CapitalDelta]\[Omega]\>\"", ",", "\"\<N\>\""}], 
+             "}"}], ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"\"\<e = \>\"", "<>", 
+                RowBox[{"ToString", "[", 
+                 RowBox[{"N", "[", "#", "]"}], "]"}]}], ")"}], "&"}], "/@", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"rows", "[", 
+                RowBox[{"[", "1", "]"}], "]"}], "[", "\"\<Mismatches\>\"", 
+               "]"}], "[", 
+              RowBox[{"[", 
+               RowBox[{"All", ",", "1"}], "]"}], "]"}]}]}], "]"}]}], "]"}], ",",
+         "\n", 
+        RowBox[{"Frame", "->", "All"}], ",", "\n", 
+        RowBox[{"Alignment", "->", "Left"}], ",", 
+        RowBox[{"Background", "->", 
+         RowBox[{"{", 
+          RowBox[{"None", ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", "None"}], "}"}]}], 
+          "}"}]}]}], "]"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"DetailedMismatchTables", "[", 
+    RowBox[{
+    "part_", ",", "orbit_", ",", "modes_", ",", "elist_", ",", "settings_", ",", 
+     RowBox[{"window_", ":", "Automatic"}], ",", 
+     RowBox[{"dt_", ":", 
+      RowBox[{"1", "/", "10"}]}]}], "]"}], ":=", "\n", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"ms", ",", 
+       RowBox[{"res", "=", 
+        RowBox[{"<|", "|>"}]}]}], "}"}], ",", "\n", 
+     RowBox[{
+      RowBox[{"ms", "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"IntegerQ", "[", "modes", "]"}], ",", 
+         RowBox[{"Flatten", "[", 
+          RowBox[{
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"l", ",", "m"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"l", ",", 
+               RowBox[{"AvailableModes", "[", 
+                RowBox[{"part", ",", "orbit", ",", 
+                 RowBox[{"Range", "[", 
+                  RowBox[{"2", ",", "modes"}], "]"}], ",", "elist"}], "]"}]}],
+               "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"m", ",", "1", ",", "l"}], "}"}]}], "]"}], ",", "1"}], 
+          "]"}], ",", "modes"}], "]"}]}], ";", "\n", 
+      RowBox[{"Do", "[", 
+       RowBox[{
+        RowBox[{"Module", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"rows", "=", 
+            RowBox[{"MismatchSweep", "[", 
+             RowBox[{
+              RowBox[{"mode", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], ",", 
+              RowBox[{"mode", "[", 
+               RowBox[{"[", "2", "]"}], "]"}], ",", "elist", ",", "part", ",",
+               "orbit", ",", "settings", ",", "dt", ",", "window"}], "]"}]}], 
+           "}"}], ",", "\n", 
+          RowBox[{
+           RowBox[{"DataReader`ClearPsiCache", "[", "]"}], ";", "\n", 
+           RowBox[{
+            RowBox[{"res", "[", "mode", "]"}], "=", "rows"}], ";", "\n", 
+           RowBox[{"Print", "[", 
+            RowBox[{"Column", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Style", "[", 
+                 RowBox[{
+                  RowBox[{"Row", "[", 
+                   RowBox[{"{", 
+                    
+                    RowBox[{"\"\<(l, m) = \>\"", ",", "mode", 
+                    ",", "\"\<,  \>\"", ",", "orbit", ",", "\"\<, \>\"", ",", 
+                    "part"}], "}"}], "]"}], ",", "Bold", ",", "14"}], "]"}], ",",
+                 "\n", 
+                RowBox[{"SweepGrid", "[", "rows", "]"}], ",", 
+                RowBox[{"MismatchTable", "[", "rows", "]"}]}], "}"}], ",", 
+              RowBox[{"Spacings", "->", "1"}]}], "]"}], "]"}]}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"mode", ",", "ms"}], "}"}]}], "]"}], ";", "\n", "res"}]}], 
+    "]"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006140610495576*^9, 
+  4.0061406856753263`*^9}},ExpressionUUID->"add153d9-bbed-4103-9137-\
+71e8ab1039ce"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Parameters", "Subsection",ExpressionUUID->"e4d74ec5-02d3-4d94-be6c-a4bb58a44929"],
+
+Cell["\<\
+The reference waveform uses ReferenceSettings and the taper TaperFor (Setup \
+section): edit them there to change the reference or the taper. The mismatch \
+is that of the sweeps above.\
+\>", "Text",
+ CellChangeTimes->{{4.006144707215274*^9, 
+  4.0061447117425613`*^9}},ExpressionUUID->"02fd48b3-ad74-47d2-b47a-\
+3aea5f277b06"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"$RunDetailedTables", "=", "True"}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"detailOrbit", "=", "\"\<homoclinic\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailPart", "=", "\"\<In\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailModes", "=", "8"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailEccentricities", "=", 
+   RowBox[{"Range", "[", 
+    RowBox[{
+     RowBox[{"1", "/", "10"}], ",", 
+     RowBox[{"9", "/", "10"}], ",", 
+     RowBox[{"1", "/", "10"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailSettings", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "100"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "200"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "250"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "500"}], ",", "21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "1000"}], ",", "21"}], "}"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailWindow", "=", "Automatic"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailTimeStep", "=", 
+   RowBox[{"1", "/", "10"}]}], ";"}]}], "Code",
+ CellChangeTimes->{
+  4.00614173417494*^9, {4.006144696934312*^9, 
+   4.006144697424903*^9}},ExpressionUUID->"e0ca45ce-bdd1-449e-b7f0-\
+5227308db0a2"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"$RunDetailedTables", "=", "True"}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"detailOrbit", "=", "\"\<plunge\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailPart", "=", "\"\<In\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailModes", "=", "6"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailEccentricities", "=", 
+   RowBox[{"Range", "[", 
+    RowBox[{
+     RowBox[{"1", "/", "10"}], ",", 
+     RowBox[{"9", "/", "10"}], ",", 
+     RowBox[{"1", "/", "10"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailSettings", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "100"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "200"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "250"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "500"}], ",", "12"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"1", "/", "1000"}], ",", "12"}], "}"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailWindow", "=", "Automatic"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"detailTimeStep", "=", 
+   RowBox[{"1", "/", "10"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006144905624538*^9, 
+  4.0061449220309153`*^9}},ExpressionUUID->"d7400338-57a8-479b-94ea-\
+af8e6a1424e1"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Tables", "Subsection",ExpressionUUID->"2278599b-5ea2-4855-a09c-b073ade3968a"],
+
+Cell[BoxData[
+ RowBox[{"If", "[", 
+  RowBox[{
+   RowBox[{"TrueQ", "[", "$RunDetailedTables", "]"}], ",", "\n", 
+   RowBox[{"detailTables", "=", 
+    RowBox[{"DetailedMismatchTables", "[", 
+     RowBox[{
+     "detailPart", ",", "detailOrbit", ",", "detailModes", ",", 
+      "detailEccentricities", ",", "detailSettings", ",", "detailWindow", ",",
+       "detailTimeStep"}], "]"}]}]}], "\n", "]"}]], "Code",
+ CellChangeTimes->{{4.006140719498372*^9, 
+  4.006140736927609*^9}},ExpressionUUID->"476d5ca7-db6c-422d-b48d-\
+cdfdf51c9668"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"NotebookSave", "[", "]"}], ";"}]], "Input",
+ CellChangeTimes->{{4.006144732069718*^9, 4.006144743674724*^9}},
+ CellLabel->"In[88]:=",ExpressionUUID->"3b3263e9-2cc0-4be1-b9a6-dfac4a1fc911"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{721, 778},
+WindowMargins->{{Automatic, 0}, {Automatic, 0}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"7fbb4776-1fcc-4c66-9887-c3eae0c815a3"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 108, 1, 29, "Input",ExpressionUUID->"0a3f2611-302f-435c-9259-87350a129da9"],
+Cell[665, 23, 127, 2, 51, "Code",ExpressionUUID->"147c35fd-7cdb-44b3-84d2-1b575b8fecb1"],
+Cell[CellGroupData[{
+Cell[817, 29, 164, 3, 157, "Title",ExpressionUUID->"71697980-87a3-4353-98a5-2257303bb823"],
+Cell[984, 34, 1129, 19, 252, "Text",ExpressionUUID->"3863f02c-da3f-42ed-afba-c659d1a62558"],
+Cell[CellGroupData[{
+Cell[2138, 57, 79, 0, 66, "Section",ExpressionUUID->"a2523b82-dd51-47cc-9d87-544eeb3a2f24"],
+Cell[2220, 59, 575, 14, 145, "Code",ExpressionUUID->"bd8cfee9-6094-4b7f-ac74-f46b3cedc787"],
+Cell[2798, 75, 205, 3, 55, "Text",ExpressionUUID->"3556784c-d440-4898-8c41-9bcb9d641741"],
+Cell[3006, 80, 122, 1, 51, "Code",ExpressionUUID->"e5f35519-4ea2-4eba-9013-02536daab5c1"],
+Cell[3131, 83, 320, 5, 77, "Text",ExpressionUUID->"5ad7bfde-c294-4d6d-827d-acea33f7dd53"],
+Cell[3454, 90, 701, 19, 69, "Code",ExpressionUUID->"b674d924-fc65-4ea8-a03e-c48bd8c6aaa8"],
+Cell[4158, 111, 443, 6, 99, "Text",ExpressionUUID->"5745389c-a2e6-4543-94cc-793ecbd72367"],
+Cell[4604, 119, 475, 13, 69, "Code",ExpressionUUID->"144117c7-ac78-421e-9719-09fee155f028"],
+Cell[5082, 134, 4303, 109, 333, "Code",ExpressionUUID->"6398de34-fa41-4ef2-a1ab-fced94c032cd"],
+Cell[9388, 245, 369, 7, 77, "Text",ExpressionUUID->"c7de566b-0504-422e-8b89-fbd6cfc33d7b"],
+Cell[9760, 254, 348, 9, 69, "Code",ExpressionUUID->"f7e8f8cf-3508-40e8-be70-bb62c51ec296"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[10145, 268, 89, 0, 66, "Section",ExpressionUUID->"480c58f6-4ccd-46f7-a6ff-0826951cd877"],
+Cell[10237, 270, 282, 4, 77, "Text",ExpressionUUID->"2f404b05-48bc-48be-a0ff-073413ac23fe"],
+Cell[10522, 276, 2080, 50, 258, "Code",ExpressionUUID->"165452a8-8c57-4499-831b-06113527c7de"],
+Cell[12605, 328, 638, 9, 143, "Text",ExpressionUUID->"203baaf5-c324-4687-aca3-baf5639c8121"],
+Cell[13246, 339, 10352, 228, 842, "Code",ExpressionUUID->"b8fb51d9-548f-44b0-b484-e2bdde11b9d0"],
+Cell[23601, 569, 216, 3, 55, "Text",ExpressionUUID->"546fbdde-a31a-4c3d-bc0a-30b898b4f7b6"],
+Cell[23820, 574, 693, 18, 51, "Code",ExpressionUUID->"042f850f-21bc-425c-83d1-2d6e7388feb3"],
+Cell[24516, 594, 403, 6, 99, "Text",ExpressionUUID->"0a7dada9-5770-4214-bbdb-d7b17c7abd66"],
+Cell[24922, 602, 13811, 351, 1276, "Code",ExpressionUUID->"08ba0781-b4d5-4f7b-81a0-d264a2c5360c"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[38770, 958, 87, 0, 66, "Section",ExpressionUUID->"e4159a73-a20a-41d4-af04-dbac3036fe34"],
+Cell[38860, 960, 2237, 56, 51, "Code",ExpressionUUID->"78026941-05a2-4aaa-b5fa-3b3bcc95068f"],
+Cell[41100, 1018, 409, 6, 99, "Text",ExpressionUUID->"ab687dbd-0e68-4278-9e2a-2e3dab77615a"],
+Cell[41512, 1026, 9756, 264, 937, "Code",ExpressionUUID->"15a3bc33-32fd-4b08-9ab8-663f536c7bcf"],
+Cell[51271, 1292, 5095, 119, 352, "Code",ExpressionUUID->"9b5e5d61-0163-4475-8822-b1ad180fc07d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[56403, 1416, 93, 0, 66, "Section",ExpressionUUID->"1c79be72-5683-4303-b245-352b38f9ded4"],
+Cell[56499, 1418, 312, 5, 77, "Text",ExpressionUUID->"40e70e63-1b91-4793-b358-c2044dd99a26"],
+Cell[56814, 1425, 298, 8, 51, "Code",ExpressionUUID->"963d190e-6196-4c14-9103-1df5935bff23"],
+Cell[CellGroupData[{
+Cell[57137, 1437, 169, 3, 53, "Subsection",ExpressionUUID->"aa1ae821-b9b8-42fb-9558-ccf2c0d225c3"],
+Cell[57309, 1442, 1102, 32, 88, "Code",ExpressionUUID->"142bac91-a939-4e34-ab8d-95c29cfcf550"],
+Cell[58414, 1476, 1069, 23, 183, "Code",ExpressionUUID->"ab5efade-dd6b-4320-9e34-fa1c96dbef40"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[59520, 1504, 173, 3, 53, "Subsection",ExpressionUUID->"b7670385-9129-4f87-9f62-f6cfbab22052"],
+Cell[59696, 1509, 1202, 35, 88, "Code",ExpressionUUID->"3c774b0d-1b0a-49b2-90c1-7f905b95bcc9"],
+Cell[60901, 1546, 959, 21, 164, "Code",ExpressionUUID->"c9f79554-8e35-405c-ad3a-c4ff736742f0"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[61897, 1572, 162, 2, 53, "Subsection",ExpressionUUID->"9d23456c-6b7c-412d-b89a-1a0e07fb22e7"],
+Cell[62062, 1576, 882, 26, 69, "Code",ExpressionUUID->"7e15c5ee-c30d-4aea-a678-0b3e5fac1881"],
+Cell[62947, 1604, 551, 11, 88, "Code",ExpressionUUID->"f154be54-1f3a-4026-95c8-d44ea6209c76"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[63535, 1620, 172, 3, 53, "Subsection",ExpressionUUID->"27a3b141-87c3-4e32-8ec4-d9c7524ef2cc"],
+Cell[63710, 1625, 287, 4, 55, "Text",ExpressionUUID->"3f930fd4-f439-47e9-b07a-a04d9b23853c"],
+Cell[64000, 1631, 884, 26, 69, "Code",ExpressionUUID->"a87536bc-e8a7-4509-94a1-e8e880c5d9d6"],
+Cell[64887, 1659, 555, 11, 88, "Code",ExpressionUUID->"663228f9-864a-4987-bf6b-90706ad678cf"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[65491, 1676, 144, 2, 103, "Section",ExpressionUUID->"5aec3f53-930a-47c9-a949-95d2ec4be20f"],
+Cell[65638, 1680, 890, 14, 208, "Text",ExpressionUUID->"76fe5978-d2b3-4e83-a9a9-962a7a339fbd"],
+Cell[66531, 1696, 230, 4, 51, "Code",ExpressionUUID->"e01f996c-7f49-4b22-b060-8b068bb312f8"],
+Cell[66764, 1702, 3939, 100, 258, "Code",ExpressionUUID->"6f346894-f33c-49fe-b886-d52a6cffda03"],
+Cell[CellGroupData[{
+Cell[70728, 1806, 164, 2, 53, "Subsection",ExpressionUUID->"f71db7e7-ef1e-4c1a-8ce1-c6a7209b0610"],
+Cell[70895, 1810, 955, 21, 107, "Code",ExpressionUUID->"dcea25aa-5658-44f8-aaa2-3bbe817fcf0f"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[71887, 1836, 140, 1, 53, "Subsection",ExpressionUUID->"08aba522-0f9b-4e4f-af48-86ee9063e4b9"],
+Cell[72030, 1839, 957, 21, 126, "Code",ExpressionUUID->"d40e5833-8e0d-4631-93d8-b458cfcea259"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[73024, 1865, 163, 2, 53, "Subsection",ExpressionUUID->"39d5f38b-218d-4fbe-ba2b-34937df894bd"],
+Cell[73190, 1869, 1080, 24, 126, "Code",ExpressionUUID->"07d2162d-874b-4c7f-b02d-ff28a897de57"],
+Cell[74273, 1895, 455, 14, 51, "Code",ExpressionUUID->"31c9cd3f-efe0-4a2e-99a3-26eea67ecfb0"],
+Cell[74731, 1911, 1118, 26, 126, "Code",ExpressionUUID->"375edbc0-c533-41a0-ace8-97041eb21ce9"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[75886, 1942, 139, 1, 53, "Subsection",ExpressionUUID->"04e30c6f-bfc8-404d-bd08-26783dd4fd7a"],
+Cell[76028, 1945, 1484, 36, 145, "Code",ExpressionUUID->"0caa4b34-bcfd-4071-b36a-1885174f2826"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[77561, 1987, 115, 0, 66, "Section",ExpressionUUID->"221f431a-3126-492c-86ed-2d634c75d151"],
+Cell[77679, 1989, 719, 12, 143, "Text",ExpressionUUID->"67f4ed41-abff-4d68-868e-fac57307094e"],
+Cell[CellGroupData[{
+Cell[78423, 2005, 92, 0, 53, "Subsection",ExpressionUUID->"b1c440e1-ae88-473e-bc65-ae618c4b74b1"],
+Cell[78518, 2007, 10470, 256, 522, "Code",ExpressionUUID->"add153d9-bbed-4103-9137-71e8ab1039ce"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[89025, 2268, 87, 0, 53, "Subsection",ExpressionUUID->"e4d74ec5-02d3-4d94-be6c-a4bb58a44929"],
+Cell[89115, 2270, 337, 7, 55, "Text",ExpressionUUID->"02fd48b3-ad74-47d2-b47a-3aea5f277b06"],
+Cell[89455, 2279, 1409, 44, 201, "Code",ExpressionUUID->"e0ca45ce-bdd1-449e-b7f0-5227308db0a2"],
+Cell[90867, 2325, 1382, 43, 201, "Code",ExpressionUUID->"d7400338-57a8-479b-94ea-af8e6a1424e1"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[92286, 2373, 83, 0, 53, "Subsection",ExpressionUUID->"2278599b-5ea2-4855-a09c-b073ade3968a"],
+Cell[92372, 2375, 532, 12, 88, "Code",ExpressionUUID->"476d5ca7-db6c-422d-b48d-cdfdf51c9668"],
+Cell[92907, 2389, 223, 4, 29, "Input",ExpressionUUID->"3b3263e9-2cc0-4be1-b9a6-dfac4a1fc911"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

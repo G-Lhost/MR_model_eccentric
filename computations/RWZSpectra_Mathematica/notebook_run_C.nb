@@ -1,0 +1,78 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[      2235,         68]
+NotebookOptionsPosition[      1674,         50]
+NotebookOutlinePosition[      2065,         66]
+CellTagsIndexPosition[      2022,         63]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{"SetDirectory", "[", 
+  RowBox[{"NotebookDirectory", "[", "]"}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{"Get", "[", "\"\<RWZSpectra.wl\>\"", 
+  "]"}], "\[IndentingNewLine]", "$InverseWronskianDirectory"}], "Code",
+ CellChangeTimes->{{4.0062496669431763`*^9, 4.0062496798100367`*^9}, {
+  4.006252242171761*^9, 
+  4.006252245512328*^9}},ExpressionUUID->"b41a07d2-07bf-452f-ae5e-\
+f0385cc1cda1"],
+
+Cell[BoxData["\<\"/Users/guillaumelhost/Desktop/CURRENT WORK/1_Main \
+projects/1_eccentric_IMR/Codes/Main\"\>"], "Output",
+ CellChangeTimes->{{4.0062496760934668`*^9, 4.0062496801788483`*^9}},
+ CellLabel->"Out[18]=",ExpressionUUID->"7b5ce50a-a170-4423-bad6-e8536ba54d13"]
+}, Open  ]],
+
+Cell[BoxData[
+ RowBox[{"RWZSpectraRun", "[", 
+  RowBox[{"\"\<plunge\>\"", ",", "\"\<In\>\"", ",", "2", ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"3", "/", "10"}], ",", 
+     RowBox[{"5", "/", "10"}]}], "}"}], ",", 
+   RowBox[{"\"\<Parallel\>\"", "->", "True"}]}], "]"}]], "Code",
+ CellChangeTimes->{
+  4.006252250322544*^9},ExpressionUUID->"62dcc6ec-76db-4695-b49d-\
+1d456e1e2e86"]
+},
+WindowSize->{1440, 777},
+WindowMargins->{{0, Automatic}, {Automatic, 0}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"7a13a768-5732-4123-bc54-3d930acccd8f"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 417, 8, 88, "Code",ExpressionUUID->"b41a07d2-07bf-452f-ae5e-f0385cc1cda1"],
+Cell[996, 32, 271, 3, 33, "Output",ExpressionUUID->"7b5ce50a-a170-4423-bad6-e8536ba54d13"]
+}, Open  ]],
+Cell[1282, 38, 388, 10, 51, "Code",ExpressionUUID->"62dcc6ec-76db-4695-b49d-1d456e1e2e86"]
+}
+]
+*)
+
+(* End of internal cache information *)
+

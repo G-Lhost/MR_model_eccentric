@@ -1,0 +1,2326 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     91914,       2316]
+NotebookOptionsPosition[     87481,       2237]
+NotebookOutlinePosition[     87891,       2254]
+CellTagsIndexPosition[     87848,       2251]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{"Quit", "[", "]"}]], "Input",
+ CellLabel->"In[63]:=",ExpressionUUID->"8f967b79-4dec-4aeb-9f18-a9b4d50ee4fc"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Composite merger-ringdown waveforms: figures of Papers I and II\
+\>", "Title",ExpressionUUID->"d7e4d08d-244f-43d3-b302-13eebf7b7974"],
+
+Cell["\<\
+Composite merger-ringdown trajectories and waveforms of eccentric EMRIs \
+around a Schwarzschild black hole, built with EccentricMergerRingdown.wl. \
+After the separatrix crossing (\[Lambda] = 0, t = 0, u = 0), the orbit is the \
+composite r = r_FA + r_PL \[Minus] r\[Star] of the homoclinic final approach \
+(FA) and of the critical plunge (PL), rescaled so that it ends on the \
+horizon. Each mode of the waveform is the composite strain h_lm/\
+\[CurlyEpsilon] = h_hom + h_pl \[Minus] h\[Star]: the homoclinic and \
+critical-plunge strains read by DataReader, translated by \[Delta]t^X and \
+rotated by \[Delta]\[CurlyPhi]^X, minus the circular mode h\[Star] on \
+r\[Star]. The markers are the onset of plunge u_# = t_p(\[Lambda]_#), u_ap = \
+\[Delta]t^hom and u_LR = \[Delta]t^pl. As in Paper II, Sec. VI C, the \
+crossing phase is \[Psi]_r\[Star] = \[Sqrt]\[CurlyEpsilon].
+
+This notebook produces Figs. 12 and 13 of Paper I and Figs. 18, 19 and 20 of \
+Paper II, exported as PDF to $PubFigureDirectory.\
+\>", "Text",
+ CellChangeTimes->{{4.006182592553544*^9, 
+  4.0061826388610563`*^9}},ExpressionUUID->"7c415421-5347-4cdc-a1c0-\
+1ecc60ee3590"],
+
+Cell[CellGroupData[{
+
+Cell["Setup", "Section",ExpressionUUID->"8f119cd0-7abc-47ea-ac80-e0cadeb3127c"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"SetDirectory", "[", 
+   RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"$Path", "=", 
+   RowBox[{"DeleteDuplicates", "[", 
+    RowBox[{"Prepend", "[", 
+     RowBox[{"$Path", ",", 
+      RowBox[{"NotebookDirectory", "[", "]"}]}], "]"}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{"<<", "MaTeX`"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<Geodesics`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<DataReader`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<PubPlots`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<EccentricMergerRingdown`\>\"", "]"}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"shiftMarkers", "[", 
+    RowBox[{"mk_List", ",", "x0_"}], "]"}], ":=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"#", "[", 
+         RowBox[{"[", "1", "]"}], "]"}], "-", "x0"}], ",", 
+       RowBox[{"#", "[", 
+        RowBox[{"[", "2", "]"}], "]"}]}], "}"}], "&"}], "/@", "mk"}]}], 
+  ";"}]}], "Code",
+ CellLabel->"In[1]:=",ExpressionUUID->"cecf2798-8ea8-4d2c-8ae4-80ca68585000"],
+
+Cell["\<\
+Default parameters of the plotting functions: the orbit e (eccentricity e\
+\[Star], or double root r\[Star] \[Element] (4, 6)), the mass ratio eps, the \
+crossing phase psirs = \[Sqrt]\[CurlyEpsilon], the default markers \
+showMarkers and a common plot style. The paper figures below pass their \
+parameters explicitly. The plot variables (u, x) must keep no value: PubPlot \
+evaluates its first argument.\
+\>", "Text",ExpressionUUID->"af396486-8aef-48f8-af23-91c550f8a6ea"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"e", "=", 
+   RowBox[{"6", "/", "10"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"eps", "=", 
+   RowBox[{"1", "/", 
+    RowBox[{"10", "^", "5"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"psirs", "=", 
+   RowBox[{"Sqrt", "[", "eps", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"showMarkers", "=", 
+   RowBox[{"{", 
+    RowBox[{"\"\<Sharp\>\"", ",", "\"\<LightRing\>\""}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"plotStyle", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}], ",", "\n", 
+     RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+     RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+     RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+     RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+     RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}]}], "}"}]}], 
+  ";"}]}], "Code",
+ CellChangeTimes->{{4.0061827799218884`*^9, 4.006182786165957*^9}},
+ CellLabel->"In[9]:=",ExpressionUUID->"84250c7e-7256-4f79-98bc-3d00f87ff150"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Plotting functions", "Section",ExpressionUUID->"2f37c7c2-377c-43a2-8f3d-fdf5618c32ca"],
+
+Cell[CellGroupData[{
+
+Cell["One mode", "Subsection",ExpressionUUID->"011173f3-d612-4ca2-acb5-939dea37991a"],
+
+Cell["\<\
+PlotMergerWaveform[l, m, part, psirs, eps] plots the composite strain h_lm/\
+\[CurlyEpsilon] of one mode (part = \"In\" at infinity, \"Up\" at the \
+horizon) against u, with u = 0 at the separatrix crossing, or against \
+\[Lambda] with \"Domain\" -> \"Lambda\". The orbit is e unless \"e\" is \
+given; trajectories are cached. Options: \"Components\" ({\"Re\"}, {\"Re\", \
+\"Abs\"}, ...), \"Scale\" (\"Linear\" | \"Log\"), \"Domain\" (\"Time\" | \
+\"Lambda\"), \"LambdaExtension\", \"Range\" ({a, b}; an end can be \
+Automatic), \"ShowParts\" (also draws the pieces h_hom (FA), h_pl (PL) and h\
+\[Star]), \"Markers\" (None | All | a sublist of {\"Apoapsis\", \"Sharp\", \
+\"LightRing\", \"Horizon\"}; default showMarkers), \"DeltaOmega\", \
+\"NCutHomoclinic\" and \"NCutPlunge\" (resolution of the waveform data), plus \
+any option of PubPlot. In u, the markers are: u_ap = \[Delta]t^hom, u_LR = \
+\[Delta]t^pl and u_# = t_p(\[Lambda]_#).\
+\>", "Text",
+ CellChangeTimes->{{4.006182812795727*^9, 
+  4.006182832780373*^9}},ExpressionUUID->"b3164679-f062-4592-9556-\
+c59b366d26f5"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"mergerTrajectoryMemo", "[", 
+     RowBox[{"orb_", ",", "psirs_", ",", "eps_"}], "]"}], ":=", 
+    RowBox[{
+     RowBox[{"mergerTrajectoryMemo", "[", 
+      RowBox[{"orb", ",", "psirs", ",", "eps"}], "]"}], "=", 
+     RowBox[{"MergerTrajectory", "[", 
+      RowBox[{"orb", ",", "psirs", ",", "eps"}], "]"}]}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"$plotStyleKeys", "=", 
+   RowBox[{"{", 
+    RowBox[{"\"\<Preset\>\"", ",", "\"\<ColorScheme\>\"", ",", "PlotPoints", ",",
+      "\n", "\"\<FontSize\>\"", ",", "\"\<TickFontSize\>\"", 
+     ",", "\"\<ImageWidth\>\"", ",", "\"\<LegendFontSize\>\"", ",", 
+     "\n", "\"\<LegendMarkerSize\>\"", ",", "\"\<LegendPos\>\"", 
+     ",", "\"\<FileBaseName\>\""}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"$pieceLabels", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\"\<Composite\>\"", "->", "\"\<\\\\mathrm{composite}\>\""}], ",",
+       "\n", 
+      RowBox[{"\"\<FinalApproach\>\"", "->", "\"\<\\\\mathrm{FA}\>\""}], ",", 
+      "\n", 
+      RowBox[{"\"\<Plunge\>\"", "->", "\"\<\\\\mathrm{PL}\>\""}], ",", 
+      RowBox[{"\"\<UCO\>\"", "->", "\"\<\\\\star\>\""}]}], "}"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"$pieceColors", "=", 
+    RowBox[{"<|", 
+     RowBox[{
+      RowBox[{"\"\<FinalApproach\>\"", "->", 
+       RowBox[{"RGBColor", "[", 
+        RowBox[{"0.1", ",", "0.2", ",", "0.6"}], "]"}]}], ",", "\n", 
+      RowBox[{"\"\<Plunge\>\"", "->", 
+       RowBox[{"RGBColor", "[", 
+        RowBox[{"0.8", ",", "0.3", ",", "0.1"}], "]"}]}], ",", "\n", 
+      RowBox[{"\"\<UCO\>\"", "->", 
+       RowBox[{"GrayLevel", "[", "0.6", "]"}]}], ",", 
+      RowBox[{"\"\<Composite\>\"", "->", "Black"}]}], "|>"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"$componentLabels", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"\"\<Re\>\"", "->", "\"\<\\\\mathrm{Re}\>\""}], ",", 
+     RowBox[{"\"\<Im\>\"", "->", "\"\<\\\\mathrm{Im}\>\""}], ",", 
+     RowBox[{"\"\<Abs\>\"", "->", "\"\<|\\\\cdot|\>\""}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"$componentDashing", "=", 
+    RowBox[{"<|", 
+     RowBox[{
+      RowBox[{"\"\<Re\>\"", "->", "None"}], ",", 
+      RowBox[{"\"\<Im\>\"", "->", "Dashed"}], ",", 
+      RowBox[{"\"\<Abs\>\"", "->", "Dotted"}]}], "|>"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"waveformLabel", "[", 
+     RowBox[{"sym_String", ",", " ", "comps_List"}], "]"}], " ", ":=", "\n", 
+    "  ", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Length", "[", "comps", "]"}], " ", ">", " ", "1"}], ",", " ", 
+      
+      RowBox[{"sym", " ", "<>", " ", "\"\</\\\\varepsilon\>\""}], ",", "\n", 
+      "   ", 
+      RowBox[{
+       RowBox[{"First", "[", "comps", "]"}], " ", "/.", " ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<Re\>\"", " ", "->", " ", 
+          
+          RowBox[{"\"\<\\\\mathrm{Re}\\\\,[\>\"", " ", "<>", " ", "sym", " ", 
+           "<>", " ", "\"\<]/\\\\varepsilon\>\""}]}], ",", "\n", "     ", 
+         RowBox[{"\"\<Im\>\"", " ", "->", " ", 
+          
+          RowBox[{"\"\<\\\\mathrm{Im}\\\\,[\>\"", " ", "<>", " ", "sym", " ", 
+           "<>", " ", "\"\<]/\\\\varepsilon\>\""}]}], ",", "\n", "     ", 
+         RowBox[{"\"\<Abs\>\"", " ", "->", " ", 
+          
+          RowBox[{"\"\<|\>\"", " ", "<>", " ", "sym", " ", "<>", 
+           " ", "\"\<|/\\\\varepsilon\>\""}]}]}], "}"}]}]}], "]"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"pubPlotOptions", "[", "own_List", "]"}], ":=", 
+   RowBox[{"FilterRules", "[", 
+    RowBox[{
+     RowBox[{"Options", "[", "PubPlot", "]"}], ",", 
+     RowBox[{"Except", "[", 
+      RowBox[{"Alternatives", "@@", 
+       RowBox[{"Append", "[", 
+        RowBox[{
+         RowBox[{"Keys", "[", "own", "]"}], ",", "\"\<Markers\>\""}], "]"}]}],
+       "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"fillRange", "[", 
+     RowBox[{"Automatic", ",", "def_"}], "]"}], ":=", "def"}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"fillRange", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"a_", ",", "b_"}], "}"}], ",", "def_"}], "]"}], ":=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"a", "===", "Automatic"}], ",", 
+       RowBox[{"def", "[", 
+        RowBox[{"[", "1", "]"}], "]"}], ",", "a"}], "]"}], ",", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"b", "===", "Automatic"}], ",", 
+       RowBox[{"def", "[", 
+        RowBox[{"[", "2", "]"}], "]"}], ",", "b"}], "]"}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "PlotMergerWaveform", "]"}], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\"\<e\>\"", ":>", "e"}], ",", 
+      RowBox[{"\"\<Components\>\"", "->", 
+       RowBox[{"{", "\"\<Re\>\"", "}"}]}], ",", "\n", 
+      RowBox[{"\"\<Scale\>\"", "->", "\"\<Linear\>\""}], ",", "\n", 
+      RowBox[{"\"\<Domain\>\"", "->", "\"\<Time\>\""}], ",", "\n", 
+      RowBox[{"\"\<LambdaExtension\>\"", "->", "\"\<LightRing\>\""}], ",", 
+      "\n", 
+      RowBox[{"\"\<Range\>\"", "->", "Automatic"}], ",", "\n", 
+      RowBox[{"\"\<ShowParts\>\"", "->", "False"}], ",", "\n", 
+      RowBox[{"\"\<Markers\>\"", ":>", "showMarkers"}], ",", "\n", 
+      RowBox[{"\"\<DeltaOmega\>\"", "->", 
+       RowBox[{"1", "/", "2000"}]}], ",", "\n", 
+      RowBox[{"\"\<NCutHomoclinic\>\"", "->", "21"}], ",", "\n", 
+      RowBox[{"\"\<NCutPlunge\>\"", "->", "12"}], ",", "\n", 
+      RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}], ",", "\n", 
+      RowBox[{"\"\<ColorScheme\>\"", "->", "\"\<DarkRainbow\>\""}], ",", "\n", 
+      RowBox[{"PlotPoints", "->", "1500"}], ",", 
+      RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+      RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+      RowBox[{"\"\<LegendPos\>\"", "->", "Right"}], ",", "\n", 
+      RowBox[{"\"\<FileBaseName\>\"", "->", "None"}]}], "}"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Options", "[", "PlotMergerWaveform", "]"}], "=", 
+   RowBox[{"Join", "[", 
+    RowBox[{
+     RowBox[{"Options", "[", "PlotMergerWaveform", "]"}], ",", 
+     RowBox[{"pubPlotOptions", "[", 
+      RowBox[{"Options", "[", "PlotMergerWaveform", "]"}], "]"}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"PlotMergerWaveform", "[", 
+   RowBox[{
+   "l_Integer", ",", "m_Integer", ",", "part_String", ",", "psirs_", ",", 
+    "eps_", ",", 
+    RowBox[{"opts", ":", 
+     RowBox[{"OptionsPattern", "[", "]"}]}]}], "]"}], ":=", 
+  RowBox[{"Module", "[", "\n", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+     "orb", ",", "tr", ",", "parts", ",", "time", ",", "domain", ",", "uOf", ",",
+       "x0", ",", "keys", ",", "range", ",", "comps", ",", "fun", ",", "sym", 
+      ",", "yLabel", ",", "curves", ",", "legend", ",", "x"}], "}"}], ",", 
+    "\n", 
+    RowBox[{
+     RowBox[{"orb", "=", 
+      RowBox[{"OptionValue", "[", "\"\<e\>\"", "]"}]}], ";", "\n", 
+     RowBox[{"tr", "=", 
+      RowBox[{"mergerTrajectoryMemo", "[", 
+       RowBox[{"orb", ",", "psirs", ",", "eps"}], "]"}]}], ";", "\n", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"!", 
+        RowBox[{"AssociationQ", "[", "tr", "]"}]}], ",", 
+       RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+     RowBox[{"parts", "=", 
+      RowBox[{"MergerWaveformParts", "[", 
+       RowBox[{"l", ",", "m", ",", "orb", ",", "psirs", ",", "eps", ",", 
+        RowBox[{"\"\<Part\>\"", "->", "part"}], ",", 
+        RowBox[{"\"\<Trajectory\>\"", "->", "tr"}], ",", 
+        RowBox[{"\"\<DeltaOmega\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<DeltaOmega\>\"", "]"}]}], ",", "\n", 
+        RowBox[{"\"\<NCutHomoclinic\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<NCutHomoclinic\>\"", "]"}]}], ",", 
+        "\n", 
+        RowBox[{"\"\<NCutPlunge\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<NCutPlunge\>\"", "]"}]}]}], "]"}]}],
+      ";", "\n", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"parts", "===", "$Failed"}], ",", 
+       RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+     RowBox[{"time", "=", 
+      RowBox[{
+       RowBox[{"OptionValue", "[", "\"\<Domain\>\"", "]"}], 
+       "=!=", "\"\<Lambda\>\""}]}], ";", "\n", 
+     RowBox[{"domain", "=", 
+      RowBox[{"Which", "[", 
+       RowBox[{"time", ",", "\"\<Time\>\"", ",", 
+        RowBox[{
+         RowBox[{"OptionValue", "[", "\"\<LambdaExtension\>\"", "]"}], "===", 
+         "None"}], ",", "\"\<Lambda\>\"", ",", "True", 
+        ",", "\"\<ExtendedLambda\>\""}], "]"}]}], ";", "\n", 
+     RowBox[{"uOf", "=", 
+      RowBox[{"Switch", "[", 
+       RowBox[{
+       "domain", ",", "\"\<Time\>\"", ",", "Identity", ",", "\"\<Lambda\>\"", 
+        ",", 
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"tr", "[", "\"\<TimeOfLambda\>\"", "]"}], "[", "#", "]"}], 
+          "+", 
+          RowBox[{"parts", "[", "\"\<TimeStart\>\"", "]"}]}], "&"}], ",", "_",
+         ",", 
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"tr", "[", "\"\<TimeOfExtendedLambda\>\"", "]"}], "[", "#",
+            "]"}], "+", 
+          RowBox[{"parts", "[", "\"\<TimeStart\>\"", "]"}]}], "&"}]}], 
+       "]"}]}], ";", "\n", 
+     RowBox[{"x0", "=", "0"}], ";", "\n", 
+     RowBox[{"range", "=", 
+      RowBox[{"fillRange", "[", 
+       RowBox[{
+        RowBox[{"OptionValue", "[", "\"\<Range\>\"", "]"}], ",", 
+        RowBox[{
+         RowBox[{"Switch", "[", 
+          RowBox[{"domain", ",", "\"\<Time\>\"", ",", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"parts", "[", "\"\<TimeStart\>\"", "]"}], ",", 
+             RowBox[{"parts", "[", "\"\<TimeEnd\>\"", "]"}]}], "}"}], 
+           ",", "\"\<Lambda\>\"", ",", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", 
+             RowBox[{"tr", "[", "\"\<LambdaMax\>\"", "]"}]}], "}"}], ",", "_",
+            ",", 
+           RowBox[{"{", 
+            RowBox[{"0", ",", 
+             RowBox[{"parts", "[", "\"\<LambdaEnd\>\"", "]"}]}], "}"}]}], 
+          "]"}], "-", "x0"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"keys", "=", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"TrueQ", "[", 
+         RowBox[{"OptionValue", "[", "\"\<ShowParts\>\"", "]"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\"\<FinalApproach\>\"", ",", "\"\<Plunge\>\"", 
+          ",", "\"\<UCO\>\"", ",", "\"\<Composite\>\""}], "}"}], ",", 
+        RowBox[{"{", "\"\<Composite\>\"", "}"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"comps", "=", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"OptionValue", "[", "\"\<Scale\>\"", "]"}], 
+         "===", "\"\<Log\>\""}], ",", 
+        RowBox[{"{", "\"\<Abs\>\"", "}"}], ",", 
+        RowBox[{"Flatten", "[", 
+         RowBox[{"{", 
+          RowBox[{"OptionValue", "[", "\"\<Components\>\"", "]"}], "}"}], 
+         "]"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"fun", "=", 
+      RowBox[{"<|", 
+       RowBox[{
+        RowBox[{"\"\<Re\>\"", "->", "Re"}], ",", 
+        RowBox[{"\"\<Im\>\"", "->", "Im"}], ",", 
+        RowBox[{"\"\<Abs\>\"", "->", "Abs"}]}], "|>"}]}], ";", "\n", 
+     RowBox[{"sym", "=", 
+      RowBox[{"ModeLabel", "[", 
+       RowBox[{"l", ",", "m", ",", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"part", "===", "\"\<Up\>\""}], 
+          ",", "\"\<h^{\\\\mathcal{H}}\>\"", ",", "\"\<h^\\\\infty\>\""}], 
+         "]"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"yLabel", " ", "=", " ", 
+      RowBox[{"waveformLabel", "[", 
+       RowBox[{"sym", ",", " ", "comps"}], "]"}]}], ";", "\n", "\n", 
+     RowBox[{"curves", "=", 
+      RowBox[{"Flatten", "[", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"fun", "[", "c", "]"}], "[", 
+          RowBox[{
+           RowBox[{"parts", "[", "k", "]"}], "[", 
+           RowBox[{"uOf", "[", 
+            RowBox[{"x", "+", "x0"}], "]"}], "]"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"k", ",", "keys"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"c", ",", "comps"}], "}"}]}], "]"}], "]"}]}], ";", "\n", 
+     RowBox[{"legend", "=", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Length", "[", "curves", "]"}], "==", "1"}], ",", "None", ",", 
+        RowBox[{"Flatten", "[", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"StringRiffle", "[", 
+            RowBox[{
+             RowBox[{"DeleteCases", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"If", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"Length", "[", "keys", "]"}], ">", "1"}], ",", 
+                   RowBox[{"k", "/.", "$pieceLabels"}], ",", "\"\<\>\""}], 
+                  "]"}], ",", "\n", 
+                 RowBox[{"If", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"Length", "[", "comps", "]"}], ">", "1"}], ",", 
+                   RowBox[{"c", "/.", "$componentLabels"}], ",", "\"\<\>\""}],
+                   "]"}]}], "}"}], ",", "\"\<\>\""}], "]"}], 
+             ",", "\"\<\\;\>\""}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"k", ",", "keys"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"c", ",", "comps"}], "}"}]}], "]"}], "]"}]}], "]"}]}], ";",
+      "\n", "\n", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"OptionValue", "[", "\"\<Scale\>\"", "]"}], 
+         "===", "\"\<Log\>\""}], ",", "PubLogPlot", ",", "PubPlot"}], "]"}], "[", 
+      RowBox[{"curves", ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", 
+         RowBox[{"range", "[", 
+          RowBox[{"[", "1", "]"}], "]"}], ",", 
+         RowBox[{"range", "[", 
+          RowBox[{"[", "2", "]"}], "]"}]}], "}"}], ",", 
+       RowBox[{"Sequence", "@@", 
+        RowBox[{"Select", "[", 
+         RowBox[{
+          RowBox[{"FilterRules", "[", 
+           RowBox[{
+            RowBox[{"{", "opts", "}"}], ",", 
+            RowBox[{"Options", "[", "PubPlot", "]"}]}], "]"}], ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"First", "[", "#", "]"}], "=!=", "\"\<Markers\>\""}], 
+           "&"}]}], "]"}]}], ",", "\n", 
+       RowBox[{"\"\<XLabel\>\"", "->", 
+        RowBox[{"If", "[", 
+         RowBox[{
+         "time", ",", "\"\<u/M\>\"", ",", "\"\<\\\\lambda \\\\, M\>\""}], 
+         "]"}]}], ",", "\n", 
+       RowBox[{"\"\<YLabel\>\"", "->", "yLabel"}], ",", "\n", 
+       RowBox[{"\"\<Legend\>\"", "->", "legend"}], ",", "\n", 
+       RowBox[{"\"\<Markers\>\"", "->", 
+        RowBox[{"shiftMarkers", "[", 
+         RowBox[{
+          RowBox[{"MergerMarkers", "[", 
+           RowBox[{"parts", ",", "domain", ",", "\n", 
+            RowBox[{"OptionValue", "[", "\"\<Markers\>\"", "]"}]}], "]"}], ",",
+           "x0"}], "]"}]}], ",", "\n", 
+       RowBox[{"Sequence", "@@", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Length", "[", "keys", "]"}], ">", "1"}], ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"\"\<Colors\>\"", "->", 
+             RowBox[{"Flatten", "[", 
+              RowBox[{"Table", "[", 
+               RowBox[{
+                RowBox[{"$pieceColors", "[", "k", "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"k", ",", "keys"}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"c", ",", "comps"}], "}"}]}], "]"}], "]"}]}], ",", 
+            "\n", 
+            RowBox[{"\"\<Dashing\>\"", "->", 
+             RowBox[{"Flatten", "[", 
+              RowBox[{"Table", "[", 
+               RowBox[{
+                RowBox[{"$componentDashing", "[", "c", "]"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"k", ",", "keys"}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"c", ",", "comps"}], "}"}]}], "]"}], "]"}]}]}], 
+           "}"}], ",", 
+          RowBox[{"{", "}"}]}], "]"}]}], ",", "\n", 
+       RowBox[{"AspectRatio", "->", 
+        RowBox[{"2", "/", "3"}]}], ",", "\n", 
+       RowBox[{"\"\<GridLines\>\"", "->", "Automatic"}], ",", "\n", 
+       RowBox[{"\"\<Dashing\>\"", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"Dashing", "[", 
+           RowBox[{"{", "}"}], "]"}], ",", 
+          RowBox[{"Dashing", "[", 
+           RowBox[{"{", 
+            RowBox[{"0.02", ",", "0.012"}], "}"}], "]"}]}], "}"}]}], ",", 
+       "\n", 
+       RowBox[{"PlotRangePadding", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"Scaled", "[", "0.03", "]"}]}], "}"}]}], ",", "\n", 
+       RowBox[{"Sequence", "@@", 
+        RowBox[{"FilterRules", "[", 
+         RowBox[{
+          RowBox[{"Options", "[", "PlotMergerWaveform", "]"}], ",", 
+          "$plotStyleKeys"}], "]"}]}]}], "]"}]}]}], "]"}]}]}], "Code",
+ CellChangeTimes->{{4.0061828495429783`*^9, 4.006183130361261*^9}, {
+  4.006183740029468*^9, 4.00618374647332*^9}, {4.006183814234088*^9, 
+  4.006183816147551*^9}},
+ CellLabel->"In[14]:=",ExpressionUUID->"4508fe1e-ba58-4b0e-8bde-43de862d3604"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Trajectory", "Subsection",ExpressionUUID->"5c9a5f3f-be4e-4d14-902d-340beec5429e"],
+
+Cell["\<\
+PlotMergerTrajectory[psirs, eps] plots the composite radius r_p, or the \
+orbital frequency \[CapitalOmega]_p with \"Quantity\" -> \"Frequency\", \
+against t or \[Lambda], with the same \"Markers\" option and any option of \
+PubPlot. Its markers are those of the trajectory: in t, the apoapsis and \
+light-ring markers are the times at which the composite orbit reaches r_ap \
+and r = 3, not \[Delta]t^hom and \[Delta]t^pl. It is not used for the paper \
+figures.\
+\>", "Text",ExpressionUUID->"1a12eb38-8872-4394-805f-cc67acfb7d21"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "PlotMergerTrajectory", "]"}], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\"\<e\>\"", ":>", "e"}], ",", "\n", 
+      RowBox[{"\"\<Domain\>\"", "->", "\"\<Time\>\""}], ",", "\n", 
+      RowBox[{"\"\<Quantity\>\"", "->", "\"\<Radius\>\""}], ",", "\n", 
+      RowBox[{"\"\<Range\>\"", "->", "Automatic"}], ",", "\n", 
+      RowBox[{"\"\<Markers\>\"", ":>", "showMarkers"}], ",", "\n", 
+      RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}], ",", "\n", 
+      RowBox[{"\"\<ColorScheme\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"\"\<Inferno\>\"", ",", 
+         RowBox[{"{", 
+          RowBox[{"0.1", ",", "0.8"}], "}"}]}], "}"}]}], ",", "\n", 
+      RowBox[{"PlotPoints", "->", "1000"}], ",", "\n", 
+      RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+      RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+      RowBox[{"\"\<LegendPos\>\"", "->", "Right"}], ",", "\n", 
+      RowBox[{"\"\<FileBaseName\>\"", "->", "None"}]}], "}"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "PlotMergerTrajectory", "]"}], "=", 
+    RowBox[{"Join", "[", 
+     RowBox[{
+      RowBox[{"Options", "[", "PlotMergerTrajectory", "]"}], ",", "\n", 
+      RowBox[{"pubPlotOptions", "[", 
+       RowBox[{"Options", "[", "PlotMergerTrajectory", "]"}], "]"}]}], 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"PlotMergerTrajectory", "[", 
+   RowBox[{"psirs_", ",", "eps_", ",", 
+    RowBox[{"opts", ":", 
+     RowBox[{"OptionsPattern", "[", "]"}]}]}], "]"}], ":=", 
+  RowBox[{"Module", "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+     "tr", ",", "time", ",", "x0", ",", "range", ",", "f", ",", "yLabel", ",",
+       "x"}], "}"}], ",", "\n", 
+    RowBox[{
+     RowBox[{"tr", "=", 
+      RowBox[{"mergerTrajectoryMemo", "[", 
+       RowBox[{
+        RowBox[{"OptionValue", "[", "\"\<e\>\"", "]"}], ",", "psirs", ",", 
+        "eps"}], "]"}]}], ";", "\n", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"!", 
+        RowBox[{"AssociationQ", "[", "tr", "]"}]}], ",", 
+       RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+     RowBox[{"time", "=", 
+      RowBox[{
+       RowBox[{"OptionValue", "[", "\"\<Domain\>\"", "]"}], 
+       "=!=", "\"\<Lambda\>\""}]}], ";", "\n", 
+     RowBox[{"x0", "=", "0"}], ";", "\n", 
+     RowBox[{"range", "=", 
+      RowBox[{"fillRange", "[", 
+       RowBox[{
+        RowBox[{"OptionValue", "[", "\"\<Range\>\"", "]"}], ",", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"0", ",", 
+           RowBox[{"If", "[", 
+            RowBox[{"time", ",", 
+             RowBox[{"tr", "[", "\"\<TimeMax\>\"", "]"}], ",", 
+             RowBox[{"tr", "[", "\"\<LambdaMax\>\"", "]"}]}], "]"}]}], "}"}], 
+         "-", "x0"}]}], "]"}]}], ";", "\n", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"f", ",", "yLabel"}], "}"}], "=", 
+      RowBox[{"Switch", "[", 
+       RowBox[{
+        RowBox[{"OptionValue", "[", "\"\<Quantity\>\"", "]"}], 
+        ",", "\"\<Frequency\>\"", ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{"time", ",", 
+            RowBox[{"tr", "[", "\"\<OrbitalFrequencyOfTime\>\"", "]"}], ",", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"tr", "[", "\"\<OrbitalFrequencyOfTime\>\"", "]"}], "[", 
+              RowBox[{
+               RowBox[{"tr", "[", "\"\<TimeOfLambda\>\"", "]"}], "[", "#", 
+               "]"}], "]"}], "&"}]}], "]"}], ",", "\"\<M\\\\Omega_p\>\""}], 
+         "}"}], ",", "_", ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{"time", ",", 
+            RowBox[{"tr", "[", "\"\<RadiusOfTime\>\"", "]"}], ",", 
+            RowBox[{"tr", "[", "\"\<RadiusOfLambda\>\"", "]"}]}], "]"}], ",", 
+          
+          RowBox[{"MaTeX", "[", 
+           RowBox[{"\"\<\\\\text{Composite trajectory}\>\"", ",", 
+            RowBox[{"FontSize", "->", "22"}]}], "]"}]}], "}"}]}], "]"}]}], ";",
+      "\n", 
+     RowBox[{"PubPlot", "[", 
+      RowBox[{
+       RowBox[{"f", "[", 
+        RowBox[{"x", "+", "x0"}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", 
+         RowBox[{"range", "[", 
+          RowBox[{"[", "1", "]"}], "]"}], ",", 
+         RowBox[{"range", "[", 
+          RowBox[{"[", "2", "]"}], "]"}]}], "}"}], ",", 
+       RowBox[{"Sequence", "@@", 
+        RowBox[{"Select", "[", 
+         RowBox[{
+          RowBox[{"FilterRules", "[", 
+           RowBox[{
+            RowBox[{"{", "opts", "}"}], ",", 
+            RowBox[{"Options", "[", "PubPlot", "]"}]}], "]"}], ",", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"First", "[", "#", "]"}], "=!=", "\"\<Markers\>\""}], 
+           "&"}]}], "]"}]}], ",", "\n", 
+       RowBox[{"\"\<XLabel\>\"", "->", 
+        RowBox[{"If", "[", 
+         RowBox[{
+         "time", ",", "\"\<u/M\>\"", ",", "\"\<\\\\lambda  \\\\, M\>\""}], 
+         "]"}]}], ",", "\n", 
+       RowBox[{"\"\<YLabel\>\"", "->", "yLabel"}], ",", "\n", 
+       RowBox[{"\"\<Colors\>\"", "->", "DarkRed"}], ",", "\n", 
+       RowBox[{"\"\<Markers\>\"", "->", 
+        RowBox[{"shiftMarkers", "[", 
+         RowBox[{
+          RowBox[{"MergerMarkers", "[", 
+           RowBox[{"tr", ",", 
+            RowBox[{"If", "[", 
+             RowBox[{"time", ",", "\"\<Time\>\"", ",", "\"\<Lambda\>\""}], 
+             "]"}], ",", 
+            RowBox[{"OptionValue", "[", "\"\<Markers\>\"", "]"}]}], "]"}], ",",
+           "x0"}], "]"}]}], ",", "\n", 
+       RowBox[{"AspectRatio", "->", 
+        RowBox[{"2", "/", "3"}]}], ",", "\n", 
+       RowBox[{"PlotRangePadding", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"Scaled", "[", "0.03", "]"}]}], "}"}]}], ",", "\n", 
+       RowBox[{"Sequence", "@@", 
+        RowBox[{"FilterRules", "[", 
+         RowBox[{
+          RowBox[{"Options", "[", "PlotMergerTrajectory", "]"}], ",", 
+          "$plotStyleKeys"}], "]"}]}]}], "]"}]}]}], "]"}]}]}], "Code",
+ CellChangeTimes->{{4.006183156193248*^9, 4.0061832349529667`*^9}},
+ CellLabel->"In[27]:=",ExpressionUUID->"d50bf391-0a4a-4ea7-8118-de55c15d83dd"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Trajectory and waveform on a common axis", "Subsection",ExpressionUUID->"97557406-8284-4d93-abea-94939a3eb8bf"],
+
+Cell["\<\
+PlotMergerStack[l, m, psirs, eps] stacks two panels on a common u axis (u = 0 \
+at the separatrix crossing): the composite trajectory r_p on top and the mode \
+h_lm/\[CurlyEpsilon] below, as in Paper I, Fig. 12. Both frames have the same \
+width and side padding, so that they line up; the markers of the waveform \
+(u_# = t_p(\[Lambda]_#), u_LR = \[Delta]t^pl, u_ap = \[Delta]t^hom) are drawn \
+in both panels and labelled in the top one. Options: \"e\", \"Part\" (\"In\" \
+| \"Up\"), \"Components\" ({\"Re\"}, {\"Re\", \"Abs\"}, ...), \"Range\" ({a, \
+b} in u; an end can be Automatic), \"Overtime\" (extends the plotted range \
+beyond the end of \"Range\"), \"Markers\" (default showMarkers), \
+\"RadiusLabel\", \"ImageWidth\", \"PanelAspectRatio\", \"Padding\" ({left, \
+right} in points), \"PaddingTop\" and \"PaddingBottom\" ({bottom, top} \
+padding of each panel), \"FontSize\", \"TickFontSize\", \"Colors\" \
+({trajectory, waveform}), \"FileBaseName\" (exports <FileBaseName>.pdf to \
+$PubFigureDirectory).\
+\>", "Text",
+ CellChangeTimes->{{4.00618325752028*^9, 
+  4.006183260101795*^9}},ExpressionUUID->"c9a03d74-3da3-4350-9d00-\
+b89605ebbcc2"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"Options", "[", "PlotMergerStack", "]"}], "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"\"\<e\>\"", ":>", "e"}], ",", "\n", 
+      RowBox[{"\"\<Part\>\"", "->", "\"\<In\>\""}], ",", "\n", 
+      RowBox[{"\"\<Components\>\"", "->", 
+       RowBox[{"{", "\"\<Re\>\"", "}"}]}], ",", "\n", 
+      RowBox[{"\"\<Range\>\"", "->", "Automatic"}], ",", "\n", 
+      RowBox[{"\"\<Markers\>\"", ":>", "showMarkers"}], ",", "\n", 
+      RowBox[{"\"\<DeltaOmega\>\"", "->", 
+       RowBox[{"1", "/", "2000"}]}], ",", "\n", 
+      RowBox[{"\"\<NCutHomoclinic\>\"", "->", "21"}], ",", "\n", 
+      RowBox[{"\"\<NCutPlunge\>\"", "->", "12"}], ",", "\n", 
+      RowBox[{"\"\<RadiusLabel\>\"", 
+       "->", "\"\<\\\\text{Composite trajectory}\>\""}], ",", "\n", 
+      RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+      RowBox[{"\"\<PanelAspectRatio\>\"", "->", "0.35"}], ",", "\n", 
+      RowBox[{"\"\<Padding\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"90", ",", "15"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<PaddingTop\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"4", ",", "10"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<PaddingBottom\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"70", ",", "4"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+      RowBox[{"\"\<LegendPos\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"0.85", ",", "0.75"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<MarkerLabelMagnification\>\"", "->", "2"}], ",", "\n", 
+      RowBox[{"PlotPoints", "->", "1500"}], ",", "\n", 
+      RowBox[{"\"\<GridLines\>\"", "->", "Automatic"}], ",", "\n", 
+      RowBox[{"\"\<GridLinesStyle\>\"", "->", 
+       RowBox[{"Directive", "[", 
+        RowBox[{
+         RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", 
+         RowBox[{"AbsoluteThickness", "[", "0.4", "]"}]}], "]"}]}], ",", "\n", 
+      RowBox[{"\"\<Colors\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"DarkRed", ",", 
+         RowBox[{"RGBColor", "[", 
+          RowBox[{"0.1", ",", "0.2", ",", "0.6"}], "]"}]}], "}"}]}], ",", 
+      "\n", 
+      RowBox[{"\"\<FileBaseName\>\"", "->", "None"}], ",", "\n", 
+      RowBox[{"\"\<Overtime\>\"", "->", "0"}], ",", "\n", 
+      RowBox[{"PlotRangePadding", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"Scaled", "[", "0.03", "]"}]}], "}"}]}]}], "}"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"PlotMergerStack", "[", 
+   RowBox[{"l_Integer", ",", "m_Integer", ",", "psirs_", ",", "eps_", ",", 
+    RowBox[{"opts", ":", 
+     RowBox[{"OptionsPattern", "[", "]"}]}]}], "]"}], ":=", 
+  RowBox[{"Module", "[", "\n", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{
+     "orb", ",", "tr", ",", "parts", ",", "t0", ",", "us", ",", "uMax", ",", 
+      "range", ",", "mk", ",", "rOf", ",", "comps", ",", "fun", ",", "sym", ",",
+       "curves", ",", "legend", ",", "w", ",", "fs", ",", "left", ",", 
+      "right", ",", "colors", ",", "common", ",", "top", ",", "bottom", ",", 
+      "alignTop", ",", "finish", ",", "fig", ",", "name", ",", "x", ",", 
+      "\[Alpha]"}], "}"}], ",", "\n", 
+    RowBox[{
+     RowBox[{"\[Alpha]", "=", 
+      RowBox[{"OptionValue", "[", "\"\<Overtime\>\"", "]"}]}], ";", "\n", 
+     RowBox[{"orb", "=", 
+      RowBox[{"OptionValue", "[", "\"\<e\>\"", "]"}]}], ";", "\n", 
+     RowBox[{"tr", "=", 
+      RowBox[{"mergerTrajectoryMemo", "[", 
+       RowBox[{"orb", ",", "psirs", ",", "eps"}], "]"}]}], ";", "\n", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"!", 
+        RowBox[{"AssociationQ", "[", "tr", "]"}]}], ",", 
+       RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+     RowBox[{"parts", "=", 
+      RowBox[{"MergerWaveformParts", "[", 
+       RowBox[{"l", ",", "m", ",", "orb", ",", "psirs", ",", "eps", ",", "\n", 
+        RowBox[{"\"\<Part\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<Part\>\"", "]"}]}], ",", "\n", 
+        RowBox[{"\"\<Trajectory\>\"", "->", "tr"}], ",", "\n", 
+        RowBox[{"\"\<DeltaOmega\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<DeltaOmega\>\"", "]"}]}], ",", "\n", 
+        RowBox[{"\"\<NCutHomoclinic\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<NCutHomoclinic\>\"", "]"}]}], ",", 
+        "\n", 
+        RowBox[{"\"\<NCutPlunge\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<NCutPlunge\>\"", "]"}]}]}], "]"}]}],
+      ";", "\n", "\n", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"parts", "===", "$Failed"}], ",", 
+       RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", 
+     RowBox[{"t0", "=", "0"}], ";", "\n", 
+     RowBox[{"us", "=", "0"}], ";", "\n", 
+     RowBox[{"uMax", "=", 
+      RowBox[{
+       RowBox[{"tr", "[", "\"\<TimeMax\>\"", "]"}], "+", "t0"}]}], ";", "\n", 
+     
+     RowBox[{"range", "=", 
+      RowBox[{"fillRange", "[", 
+       RowBox[{
+        RowBox[{"OptionValue", "[", "\"\<Range\>\"", "]"}], ",", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"parts", "[", "\"\<TimeStart\>\"", "]"}], ",", 
+           RowBox[{"parts", "[", "\"\<TimeEnd\>\"", "]"}]}], "}"}], "-", 
+         "us"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"mk", "=", 
+      RowBox[{"shiftMarkers", "[", 
+       RowBox[{
+        RowBox[{"MergerMarkers", "[", 
+         RowBox[{"parts", ",", "\"\<Time\>\"", ",", 
+          RowBox[{"OptionValue", "[", "\"\<Markers\>\"", "]"}]}], "]"}], ",", 
+        "us"}], "]"}]}], ";", "\n", 
+     RowBox[{
+      RowBox[{"rOf", "[", 
+       RowBox[{"y_", "?", "NumericQ"}], "]"}], ":=", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"y", "+", "us"}], "<=", "uMax"}], ",", 
+        RowBox[{
+         RowBox[{"tr", "[", "\"\<RadiusOfTime\>\"", "]"}], "[", 
+         RowBox[{"y", "+", "us", "-", "t0"}], "]"}], ",", "2"}], "]"}]}], ";",
+      "\n", 
+     RowBox[{"comps", "=", 
+      RowBox[{"Flatten", "[", 
+       RowBox[{"{", 
+        RowBox[{"OptionValue", "[", "\"\<Components\>\"", "]"}], "}"}], 
+       "]"}]}], ";", "\n", 
+     RowBox[{"fun", "=", 
+      RowBox[{"<|", 
+       RowBox[{
+        RowBox[{"\"\<Re\>\"", "->", "Re"}], ",", 
+        RowBox[{"\"\<Im\>\"", "->", "Im"}], ",", 
+        RowBox[{"\"\<Abs\>\"", "->", "Abs"}]}], "|>"}]}], ";", "\n", 
+     RowBox[{"sym", "=", 
+      RowBox[{"ModeLabel", "[", 
+       RowBox[{"l", ",", "m", ",", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"OptionValue", "[", "\"\<Part\>\"", "]"}], 
+           "===", "\"\<Up\>\""}], ",", "\"\<h^{\\\\mathcal{H}}\>\"", 
+          ",", "\"\<h^\\\\infty\>\""}], "]"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"curves", "=", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"fun", "[", "c", "]"}], "[", 
+         RowBox[{
+          RowBox[{"parts", "[", "\"\<Composite\>\"", "]"}], "[", 
+          RowBox[{"x", "+", "us"}], "]"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"c", ",", "comps"}], "}"}]}], "]"}]}], ";", "\n", 
+     RowBox[{"legend", "=", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Length", "[", "comps", "]"}], "==", "1"}], ",", "None", ",", 
+        RowBox[{"comps", "/.", "$componentLabels"}]}], "]"}]}], ";", "\n", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"w", ",", "fs"}], "}"}], "=", 
+      RowBox[{"OptionValue", "[", 
+       RowBox[{"{", 
+        RowBox[{"\"\<ImageWidth\>\"", ",", "\"\<FontSize\>\""}], "}"}], 
+       "]"}]}], ";", "\n", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"left", ",", "right"}], "}"}], "=", 
+      RowBox[{"OptionValue", "[", "\"\<Padding\>\"", "]"}]}], ";", "\n", 
+     RowBox[{"colors", "=", 
+      RowBox[{"OptionValue", "[", "\"\<Colors\>\"", "]"}]}], ";", "\n", 
+     RowBox[{"common", "=", 
+      RowBox[{"Sequence", "[", 
+       RowBox[{
+        RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}], ",", 
+        RowBox[{"\"\<ImageWidth\>\"", "->", "w"}], ",", 
+        RowBox[{"\"\<FontSize\>\"", "->", "fs"}], ",", 
+        RowBox[{"\"\<TickFontSize\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<TickFontSize\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<LegendFontSize\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<LegendFontSize\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<LegendMarkerSize\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<LegendMarkerSize\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<LegendPos\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<LegendPos\>\"", "]"}]}], ",", 
+        RowBox[{"\"\<TeXTicks\>\"", "->", "True"}], ",", 
+        RowBox[{"\"\<AspectRatio\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<PanelAspectRatio\>\"", "]"}]}], ",", 
+        RowBox[{"PlotPoints", "->", 
+         RowBox[{"OptionValue", "[", "PlotPoints", "]"}]}], ",", "\n", 
+        RowBox[{"\"\<YLabel\>\"", "->", "None"}], ",", "\n", 
+        RowBox[{"\"\<Markers\>\"", "->", "mk"}], ",", "\n", 
+        RowBox[{"\"\<MarkerLabelMagnification\>\"", "->", 
+         RowBox[{
+         "OptionValue", "[", "\"\<MarkerLabelMagnification\>\"", "]"}]}], ",",
+         "\n", 
+        RowBox[{"\"\<GridLines\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<GridLines\>\"", "]"}]}], ",", "\n", 
+        
+        RowBox[{"\"\<GridLinesStyle\>\"", "->", 
+         RowBox[{"OptionValue", "[", "\"\<GridLinesStyle\>\"", "]"}]}], ",", 
+        "\n", 
+        RowBox[{"PlotRangePadding", "->", 
+         RowBox[{"OptionValue", "[", "PlotRangePadding", "]"}]}]}], "]"}]}], ";",
+      "\n", "\n", 
+     RowBox[{"top", "=", 
+      RowBox[{"PubPlot", "[", 
+       RowBox[{
+        RowBox[{"rOf", "[", "x", "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"x", ",", 
+          RowBox[{"range", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], ",", 
+          RowBox[{
+           RowBox[{"range", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], "+", "\[Alpha]"}]}], "}"}], ",", 
+        "\n", 
+        RowBox[{"\"\<XLabel\>\"", "->", "None"}], ",", "\n", 
+        RowBox[{"\"\<Legend\>\"", "->", "None"}], ",", "\n", 
+        RowBox[{"\"\<Colors\>\"", "->", 
+         RowBox[{"{", 
+          RowBox[{"colors", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], "}"}]}], ",", "common"}], "]"}]}], 
+     ";", "\n", "\n", 
+     RowBox[{"top", "=", 
+      RowBox[{"Show", "[", 
+       RowBox[{"top", ",", "\n", 
+        RowBox[{"Epilog", "->", 
+         RowBox[{"Append", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", 
+            RowBox[{"{", 
+             RowBox[{"Epilog", "/.", 
+              RowBox[{"Options", "[", 
+               RowBox[{"top", ",", "Epilog"}], "]"}]}], "}"}], "]"}], ",", 
+           RowBox[{"Inset", "[", 
+            RowBox[{
+             RowBox[{"MaTeX", "[", 
+              RowBox[{
+               RowBox[{"\"\<e_\\\\star = \>\"", "<>", 
+                RowBox[{"ToString", "[", 
+                 RowBox[{"TeXForm", "[", 
+                  RowBox[{"N", "[", "orb", "]"}], "]"}], "]"}], 
+                "<>", "\"\<,\\\\quad \\\\varepsilon = \>\"", "<>", 
+                RowBox[{"ToString", "[", 
+                 RowBox[{"TeXForm", "[", 
+                  RowBox[{"ScientificForm", "[", 
+                   RowBox[{
+                    RowBox[{"N", "[", "eps", "]"}], ",", 
+                    RowBox[{"NumberFormat", "->", 
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"#1", "==", "\"\<1.\>\""}], ",", 
+                    RowBox[{"Superscript", "[", 
+                    RowBox[{"10", ",", "#3"}], "]"}], ",", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"#1", ",", "\"\<\\\\times \>\"", ",", 
+                    RowBox[{"Superscript", "[", 
+                    RowBox[{"10", ",", "#3"}], "]"}]}], "}"}], "]"}]}], "]"}],
+                     "&"}], ")"}]}]}], "]"}], "]"}], "]"}]}], ",", 
+               RowBox[{"FontSize", "->", 
+                RowBox[{"OptionValue", "[", "\"\<TickFontSize\>\"", "]"}]}]}],
+               "]"}], ",", 
+             RowBox[{"Scaled", "[", 
+              RowBox[{"{", 
+               RowBox[{"0.15", ",", "0.15"}], "}"}], "]"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"Left", ",", "Center"}], "}"}]}], "]"}]}], "]"}]}]}], 
+       "]"}]}], ";", "\n", 
+     RowBox[{"bottom", "=", 
+      RowBox[{"PubPlot", "[", 
+       RowBox[{"curves", ",", 
+        RowBox[{"{", 
+         RowBox[{"x", ",", 
+          RowBox[{"range", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], ",", 
+          RowBox[{
+           RowBox[{"range", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], "+", "\[Alpha]"}]}], "}"}], ",", 
+        "\n", 
+        RowBox[{"\"\<XLabel\>\"", "->", "\"\<u/M\>\""}], ",", "\n", 
+        RowBox[{"\"\<Legend\>\"", "->", "legend"}], ",", "\n", 
+        RowBox[{"\"\<Colors\>\"", "->", 
+         RowBox[{"ConstantArray", "[", 
+          RowBox[{
+           RowBox[{"colors", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], ",", 
+           RowBox[{"Length", "[", "comps", "]"}]}], "]"}]}], ",", "\n", 
+        RowBox[{"\"\<Dashing\>\"", "->", 
+         RowBox[{"(", 
+          RowBox[{"comps", "/.", "$componentDashing"}], ")"}]}], ",", "\n", 
+        RowBox[{"\"\<MarkerLabelPosition\>\"", "->", "None"}], ",", 
+        "common"}], "]"}]}], ";", "\n", 
+     RowBox[{
+      RowBox[{"alignTop", "[", 
+       RowBox[{"g_", ",", "ref_"}], "]"}], ":=", 
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"gr", "=", 
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Head", "[", "ref", "]"}], "===", "Legended"}], ",", 
+             RowBox[{"First", "[", "ref", "]"}], ",", "ref"}], "]"}]}], ",", 
+          "xR", ",", "ftRef", ",", "ft"}], "}"}], ",", "\n", 
+        RowBox[{
+         RowBox[{"xR", "=", 
+          RowBox[{"First", "[", 
+           RowBox[{"PlotRange", "/.", 
+            RowBox[{"Options", "[", 
+             RowBox[{"gr", ",", "PlotRange"}], "]"}]}], "]"}]}], ";", "\n", 
+         RowBox[{"ftRef", "=", 
+          RowBox[{"FrameTicks", "/.", 
+           RowBox[{"Options", "[", 
+            RowBox[{"gr", ",", "FrameTicks"}], "]"}]}]}], ";", "\n", 
+         RowBox[{"ft", "=", 
+          RowBox[{"FrameTicks", "/.", 
+           RowBox[{"Options", "[", 
+            RowBox[{"g", ",", "FrameTicks"}], "]"}]}]}], ";", "\n", 
+         RowBox[{"Show", "[", 
+          RowBox[{"g", ",", 
+           RowBox[{"PlotRange", "->", 
+            RowBox[{"{", 
+             RowBox[{"xR", ",", 
+              RowBox[{"Last", "[", 
+               RowBox[{"PlotRange", "/.", 
+                RowBox[{"Options", "[", 
+                 RowBox[{"g", ",", "PlotRange"}], "]"}]}], "]"}]}], "}"}]}], ",",
+            "\n", 
+           RowBox[{"FrameTicks", "->", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"ft", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"{", 
+                   RowBox[{
+                    RowBox[{"#", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], ",", "\"\<\>\"", ",", 
+                    RowBox[{"Sequence", "@@", 
+                    RowBox[{"Drop", "[", 
+                    RowBox[{"#", ",", "2"}], "]"}]}]}], "}"}], "&"}], "/@", 
+                 RowBox[{"ftRef", "[", 
+                  RowBox[{"[", 
+                   RowBox[{"2", ",", "1"}], "]"}], "]"}]}], ",", 
+                RowBox[{"ftRef", "[", 
+                 RowBox[{"[", 
+                  RowBox[{"2", ",", "2"}], "]"}], "]"}]}], "}"}]}], "}"}]}], ",",
+            "\n", 
+           RowBox[{"GridLines", "->", 
+            RowBox[{"(", 
+             RowBox[{"GridLines", "/.", 
+              RowBox[{"Options", "[", 
+               RowBox[{"gr", ",", "GridLines"}], "]"}]}], ")"}]}]}], 
+          "]"}]}]}], "]"}]}], ";", "\n", "\n", 
+     RowBox[{
+      RowBox[{"finish", "[", 
+       RowBox[{"p_Legended", ",", "args__"}], "]"}], ":=", 
+      RowBox[{"Legended", "[", 
+       RowBox[{
+        RowBox[{"finish", "[", 
+         RowBox[{
+          RowBox[{"First", "[", "p", "]"}], ",", "args"}], "]"}], ",", 
+        RowBox[{"Last", "[", "p", "]"}]}], "]"}]}], ";", "\n", 
+     RowBox[{
+      RowBox[{"finish", "[", 
+       RowBox[{"g_", ",", "ylab_", ",", "padBottom_", ",", "padTop_"}], "]"}],
+       ":=", 
+      RowBox[{"Show", "[", 
+       RowBox[{"g", ",", 
+        RowBox[{"ImageSize", "->", "w"}], ",", 
+        RowBox[{"ImagePadding", "->", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"left", ",", "right"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"padBottom", ",", "padTop"}], "}"}]}], "}"}]}], ",", "\n", 
+        RowBox[{"PlotRangeClipping", "->", "False"}], ",", "\n", 
+        RowBox[{"Epilog", "->", 
+         RowBox[{"Append", "[", 
+          RowBox[{
+           RowBox[{"Flatten", "[", 
+            RowBox[{"{", 
+             RowBox[{"Epilog", "/.", 
+              RowBox[{"Options", "[", 
+               RowBox[{"g", ",", "Epilog"}], "]"}]}], "}"}], "]"}], ",", 
+           RowBox[{"Inset", "[", 
+            RowBox[{
+             RowBox[{"Rotate", "[", 
+              RowBox[{
+               RowBox[{"MaTeX`MaTeX", "[", 
+                RowBox[{"ylab", ",", 
+                 RowBox[{"FontSize", "->", "fs"}]}], "]"}], ",", 
+               RowBox[{"90", "Degree"}]}], "]"}], ",", 
+             RowBox[{"Offset", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"-", 
+                  RowBox[{"(", 
+                   RowBox[{"left", "-", "25"}], ")"}]}], ",", "0"}], "}"}], ",", 
+               RowBox[{"Scaled", "[", 
+                RowBox[{"{", 
+                 RowBox[{"0", ",", "0.5"}], "}"}], "]"}]}], "]"}]}], "]"}]}], 
+          "]"}]}]}], "]"}]}], ";", "\n", "\n", 
+     RowBox[{"fig", "=", 
+      RowBox[{"Column", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"finish", "[", 
+           RowBox[{
+            RowBox[{"alignTop", "[", 
+             RowBox[{"top", ",", "bottom"}], "]"}], ",", 
+            RowBox[{"OptionValue", "[", "\"\<RadiusLabel\>\"", "]"}], ",", 
+            "\n", 
+            RowBox[{"Sequence", "@@", 
+             RowBox[{"OptionValue", "[", "\"\<PaddingTop\>\"", "]"}]}]}], 
+           "]"}], ",", 
+          RowBox[{"finish", "[", 
+           RowBox[{"bottom", ",", 
+            RowBox[{"waveformLabel", "[", 
+             RowBox[{"sym", ",", " ", "comps"}], "]"}], ",", "\n", 
+            RowBox[{"Sequence", "@@", 
+             RowBox[{"OptionValue", "[", "\"\<PaddingBottom\>\"", "]"}]}]}], 
+           "]"}]}], "}"}], ",", "\n", 
+        RowBox[{"Spacings", "->", "0"}], ",", 
+        RowBox[{"Alignment", "->", "Left"}]}], "]"}]}], ";", "\n", "\n", 
+     RowBox[{"name", "=", 
+      RowBox[{"OptionValue", "[", "\"\<FileBaseName\>\"", "]"}]}], ";", "\n", 
+     
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"StringQ", "[", "name", "]"}], ",", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"DirectoryQ", "[", "$PubFigureDirectory", "]"}]}], ",", 
+          RowBox[{"CreateDirectory", "[", "$PubFigureDirectory", "]"}]}], 
+         "]"}], ";", "\n", 
+        RowBox[{"Export", "[", 
+         RowBox[{
+          RowBox[{"FileNameJoin", "[", 
+           RowBox[{"{", 
+            RowBox[{"$PubFigureDirectory", ",", 
+             RowBox[{"name", "<>", "\"\<.pdf\>\""}]}], "}"}], "]"}], ",", 
+          "fig"}], "]"}]}]}], "]"}], ";", "\n", "\n", "fig"}]}], 
+   "]"}]}]}], "Code",
+ CellChangeTimes->{{4.0061832669956903`*^9, 4.0061835586275787`*^9}, {
+  4.006183684661771*^9, 4.006183698291807*^9}, {4.00618380717179*^9, 
+  4.0061838087093554`*^9}},
+ CellLabel->"In[30]:=",ExpressionUUID->"56ab2c45-740e-49a3-8c6e-1d3f0e88c4e6"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figures of Paper I", "Section",ExpressionUUID->"249f83c0-e071-4908-b554-9ace2264caf2"],
+
+Cell[CellGroupData[{
+
+Cell["Figure 12: composite trajectories and (2,2) waveforms", "Subsection",ExpressionUUID->"2392b410-8d5f-49c7-800c-5091f090d5f3"],
+
+Cell["\<\
+Paper I, Fig. 12: composite trajectory r_p (top) and Re h_22/\[CurlyEpsilon] \
+at infinity (bottom) on a common u axis, for e\[Star] = 0.6 and 0.2, \
+\[CurlyEpsilon] = 10\:207b\.b3 and 10\:207b\:2075, \[Psi]_r\[Star] = \[Sqrt]\
+\[CurlyEpsilon]. The dashed lines mark u_# and u_LR. Files \
+MR_stack_22_e06_eps1e-3.pdf, MR_stack_22_e06_eps1e-5.pdf, \
+MR_stack_22_e02_eps1e-3.pdf and MR_stack_22_e02_eps1e-5.pdf.\
+\>", "Text",ExpressionUUID->"09a17941-81a4-420f-8b19-00350f4ff073"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fig", " ", "=", " ", 
+   RowBox[{"PlotMergerStack", "[", 
+    RowBox[{"2", ",", " ", "2", ",", " ", 
+     RowBox[{"Sqrt", "[", 
+      RowBox[{"10", "^", 
+       RowBox[{"(", 
+        RowBox[{"-", "3"}], ")"}]}], "]"}], ",", " ", 
+     RowBox[{"10", "^", 
+      RowBox[{"(", 
+       RowBox[{"-", "3"}], ")"}]}], ",", " ", 
+     RowBox[{"\"\<e\>\"", " ", "->", " ", 
+      RowBox[{"6", "/", "10"}]}], ",", " ", 
+     RowBox[{"\"\<Range\>\"", " ", "->", " ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "470"}], ",", " ", "230"}], "}"}], "+", "520"}]}], ",", 
+     "\n", "  ", 
+     RowBox[{"\"\<Components\>\"", " ", "->", " ", 
+      RowBox[{"{", "\"\<Re\>\"", "}"}]}], ",", " ", 
+     RowBox[{"\"\<Markers\>\"", " ", "->", " ", 
+      RowBox[{"{", 
+       RowBox[{"\"\<LightRing\>\"", ",", "\"\<Sharp\>\""}], "}"}]}], ",", 
+     RowBox[{"\"\<Overtime\>\"", "->", 
+      RowBox[{"-", "70"}]}], ",", 
+     RowBox[{"\"\<PanelAspectRatio\>\"", "->", 
+      RowBox[{"1", "/", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"3", "/", "2"}], ")"}], "^", "2"}]}]}], ",", 
+     RowBox[{"\"\<MarkerLabelMagnification\>\"", " ", "->", " ", "2"}], ",", 
+     "\n", "  ", 
+     RowBox[{"\"\<FileBaseName\>\"", " ", "->", 
+      " ", "\"\<MR_stack_22_e06_eps1e-3\>\""}]}], "]"}]}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"fig", " ", "=", " ", 
+   RowBox[{"PlotMergerStack", "[", 
+    RowBox[{"2", ",", " ", "2", ",", " ", 
+     RowBox[{"Sqrt", "[", 
+      RowBox[{"10", "^", 
+       RowBox[{"(", 
+        RowBox[{"-", "5"}], ")"}]}], "]"}], ",", " ", 
+     RowBox[{"10", "^", 
+      RowBox[{"(", 
+       RowBox[{"-", "5"}], ")"}]}], ",", " ", 
+     RowBox[{"\"\<e\>\"", " ", "->", " ", 
+      RowBox[{"6", "/", "10"}]}], ",", " ", 
+     RowBox[{"\"\<Range\>\"", " ", "->", " ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "470"}], ",", " ", "300"}], "}"}], "+", "590"}]}], ",", 
+     "\n", "  ", 
+     RowBox[{"\"\<Components\>\"", " ", "->", " ", 
+      RowBox[{"{", "\"\<Re\>\"", "}"}]}], ",", " ", 
+     RowBox[{"\"\<Markers\>\"", " ", "->", " ", 
+      RowBox[{"{", 
+       RowBox[{"\"\<LightRing\>\"", ",", "\"\<Sharp\>\""}], "}"}]}], ",", 
+     RowBox[{"\"\<Overtime\>\"", "->", 
+      RowBox[{"-", "40"}]}], ",", 
+     RowBox[{"\"\<PanelAspectRatio\>\"", "->", 
+      RowBox[{"1", "/", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"3", "/", "2"}], ")"}], "^", "2"}]}]}], ",", 
+     RowBox[{"\"\<MarkerLabelMagnification\>\"", " ", "->", " ", "2"}], ",", 
+     "\n", "  ", 
+     RowBox[{"\"\<FileBaseName\>\"", " ", "->", 
+      " ", "\"\<MR_stack_22_e06_eps1e-5\>\""}]}], "]"}]}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"fig", " ", "=", " ", 
+   RowBox[{"PlotMergerStack", "[", 
+    RowBox[{"2", ",", " ", "2", ",", " ", 
+     RowBox[{"Sqrt", "[", 
+      RowBox[{"10", "^", 
+       RowBox[{"(", 
+        RowBox[{"-", "3"}], ")"}]}], "]"}], ",", " ", 
+     RowBox[{"10", "^", 
+      RowBox[{"(", 
+       RowBox[{"-", "3"}], ")"}]}], ",", " ", 
+     RowBox[{"\"\<e\>\"", " ", "->", " ", 
+      RowBox[{"2", "/", "10"}]}], ",", " ", 
+     RowBox[{"\"\<Range\>\"", " ", "->", " ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "470"}], ",", " ", "230"}], "}"}], "+", "560"}]}], ",", 
+     "\n", "  ", 
+     RowBox[{"\"\<Components\>\"", " ", "->", " ", 
+      RowBox[{"{", "\"\<Re\>\"", "}"}]}], ",", " ", 
+     RowBox[{"\"\<Markers\>\"", " ", "->", " ", 
+      RowBox[{"{", 
+       RowBox[{"\"\<LightRing\>\"", ",", "\"\<Sharp\>\""}], "}"}]}], ",", 
+     RowBox[{"\"\<Overtime\>\"", "->", 
+      RowBox[{"-", "10"}]}], ",", 
+     RowBox[{"\"\<PanelAspectRatio\>\"", "->", 
+      RowBox[{"1", "/", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"3", "/", "2"}], ")"}], "^", "2"}]}]}], ",", 
+     RowBox[{"\"\<MarkerLabelMagnification\>\"", " ", "->", " ", "2"}], ",", 
+     "\n", "  ", 
+     RowBox[{"\"\<FileBaseName\>\"", " ", "->", 
+      " ", "\"\<MR_stack_22_e02_eps1e-3\>\""}]}], "]"}]}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{"fig", " ", "=", " ", 
+  RowBox[{"PlotMergerStack", "[", 
+   RowBox[{"2", ",", " ", "2", ",", " ", 
+    RowBox[{"Sqrt", "[", 
+     RowBox[{"10", "^", 
+      RowBox[{"(", 
+       RowBox[{"-", "5"}], ")"}]}], "]"}], ",", " ", 
+    RowBox[{"10", "^", 
+     RowBox[{"(", 
+      RowBox[{"-", "5"}], ")"}]}], ",", " ", 
+    RowBox[{"\"\<e\>\"", " ", "->", " ", 
+     RowBox[{"2", "/", "10"}]}], ",", " ", 
+    RowBox[{"\"\<Range\>\"", " ", "->", " ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", "510"}], ",", " ", "240"}], "}"}], "+", "840"}]}], ",", 
+    "\n", "  ", 
+    RowBox[{"\"\<Components\>\"", " ", "->", " ", 
+     RowBox[{"{", "\"\<Re\>\"", "}"}]}], ",", " ", 
+    RowBox[{"\"\<Markers\>\"", " ", "->", " ", 
+     RowBox[{"{", 
+      RowBox[{"\"\<LightRing\>\"", ",", "\"\<Sharp\>\""}], "}"}]}], ",", 
+    RowBox[{"\"\<Overtime\>\"", "->", "20"}], ",", 
+    RowBox[{"\"\<PanelAspectRatio\>\"", "->", 
+     RowBox[{"1", "/", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"3", "/", "2"}], ")"}], "^", "2"}]}]}], ",", 
+    RowBox[{"\"\<MarkerLabelMagnification\>\"", " ", "->", " ", "2"}], ",", 
+    "\n", "  ", 
+    RowBox[{"\"\<FileBaseName\>\"", " ", "->", 
+     " ", "\"\<MR_stack_22_e02_eps1e-5\>\""}]}], "]"}]}]}], "Code",
+ CellLabel->"In[32]:=",ExpressionUUID->"ae64f916-28b1-4dba-aff6-b1d99d3ff65b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figure 13: number of (2,2) cycles versus the mass ratio", "Subsection",ExpressionUUID->"aabb4d0a-4d0c-4270-b472-0fdb6eed1d88"],
+
+Cell["\<\
+Paper I, Fig. 13: number of cycles N_22 of the (2,2) mode between the last \
+apoapsis, u_ap = t_p(\[Lambda]_ap), and the crossing of the light ring r = 3 \
+by the particle, for e\[Star] = 0.6, \[Psi]_r\[Star] = \[Sqrt]\[CurlyEpsilon] \
+and \[CurlyEpsilon] = 10\:207b\.b2, \[Ellipsis], 10\:207b\.b9\.b2. Both times \
+are read on the composite trajectory (u = t_p, since u = 0 at the separatrix \
+crossing). The solid line is a linear fit in log\:2081\:2080 \[CurlyEpsilon]; \
+the inset shows the relative residuals of the fit.\
+\>", "Text",ExpressionUUID->"79ba6f04-b73c-41ee-9167-70f76a637f89"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"gwCycles", "[", 
+    RowBox[{"wave_", ",", "t1_", ",", "t2_", ",", 
+     RowBox[{"n0_", ":", 
+      RowBox[{"10", "^", "4"}]}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"n", "=", "n0"}], ",", "ts", ",", "ph", ",", "dph"}], "}"}], ",",
+      "\n", 
+     RowBox[{
+      RowBox[{"While", "[", 
+       RowBox[{"True", ",", 
+        RowBox[{
+         RowBox[{"ts", "=", 
+          RowBox[{"Subdivide", "[", 
+           RowBox[{"t1", ",", "t2", ",", "n"}], "]"}]}], ";", "\n", 
+         RowBox[{"ph", "=", 
+          RowBox[{"Arg", "[", 
+           RowBox[{"wave", "/@", "ts"}], "]"}]}], ";", "\n", 
+         RowBox[{"dph", "=", 
+          RowBox[{"Mod", "[", 
+           RowBox[{
+            RowBox[{"Differences", "[", "ph", "]"}], ",", 
+            RowBox[{"2", "\[Pi]"}], ",", 
+            RowBox[{"-", "\[Pi]"}]}], "]"}]}], ";", "\n", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"Max", "[", 
+             RowBox[{"Abs", "[", "dph", "]"}], "]"}], "<", 
+            RowBox[{"\[Pi]", "/", "4"}]}], ",", 
+           RowBox[{"Break", "[", "]"}]}], "]"}], ";", 
+         RowBox[{"n", "*=", "2"}]}]}], "]"}], ";", "\n", 
+      RowBox[{
+       RowBox[{"Abs", "[", 
+        RowBox[{"Total", "[", "dph", "]"}], "]"}], "/", 
+       RowBox[{"(", 
+        RowBox[{"2", "\[Pi]"}], ")"}]}]}]}], "]"}]}], ";"}]], "Code",
+ CellChangeTimes->{{4.006184095467938*^9, 4.006184105522353*^9}},
+ CellLabel->"In[36]:=",ExpressionUUID->"57797e06-7b4a-49f3-a513-bdce1aae0cea"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"\[Epsilon]val", "=", 
+   RowBox[{"10", "^", 
+    RowBox[{"(", 
+     RowBox[{"-", 
+      RowBox[{"Range", "[", 
+       RowBox[{"2", ",", "12"}], "]"}]}], ")"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"ncycles", "=", 
+   RowBox[{"Monitor", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"traj", ",", "wave"}], "}"}], ",", "\n", 
+         RowBox[{
+          RowBox[{"traj", "=", 
+           RowBox[{"MergerTrajectory", "[", 
+            RowBox[{
+             RowBox[{"6", "/", "10"}], ",", 
+             RowBox[{"Sqrt", "[", "\[Epsilon]", "]"}], ",", "\[Epsilon]"}], 
+            "]"}]}], ";", "\n", 
+          RowBox[{"wave", "=", 
+           RowBox[{"MergerWaveform", "[", 
+            RowBox[{"2", ",", "2", ",", 
+             RowBox[{"6", "/", "10"}], ",", 
+             RowBox[{"Sqrt", "[", "\[Epsilon]", "]"}], ",", "\[Epsilon]", ",", 
+             RowBox[{"\"\<Trajectory\>\"", "->", "traj"}]}], "]"}]}], ";", 
+          "\n", 
+          RowBox[{"{", 
+           RowBox[{"\[Epsilon]", ",", 
+            RowBox[{"gwCycles", "[", 
+             RowBox[{"wave", ",", 
+              RowBox[{"traj", "[", "\"\<TimeApoapsis\>\"", "]"}], ",", 
+              RowBox[{"traj", "[", "\"\<TimeLightRing\>\"", "]"}]}], "]"}]}], 
+           "}"}]}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"\[Epsilon]", ",", "\[Epsilon]val"}], "}"}]}], "]"}], ",", 
+     "\[Epsilon]"}], "]"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006184109092952*^9, 4.0061841144011583`*^9}},
+ CellLabel->"In[37]:=",ExpressionUUID->"a87aff63-c17f-4fc7-bbce-ebc9f0b0d6b5"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"data", "=", 
+   RowBox[{"Transpose", "[", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"Abs", "[", 
+       RowBox[{"Log10", "[", "\[Epsilon]val", "]"}], "]"}], ",", 
+      RowBox[{"ncycles", "[", 
+       RowBox[{"[", 
+        RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "}"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fit", "=", 
+   RowBox[{"LinearModelFit", "[", 
+    RowBox[{"data", ",", "x", ",", "x"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"a", ",", "b"}], "}"}], "=", 
+   RowBox[{"N", "@", 
+    RowBox[{"fit", "[", "\"\<BestFitParameters\>\"", "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"r2", "=", 
+   RowBox[{"N", "@", 
+    RowBox[{"fit", "[", "\"\<RSquared\>\"", "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"\"\<a = \>\"", ",", "a", ",", "\"\<   b = \>\"", ",", "b", 
+    ",", "\"\<   R^2 = \>\"", ",", 
+    RowBox[{"NumberForm", "[", 
+     RowBox[{"r2", ",", "16"}], "]"}]}], "]"}], ";"}]}], "Code",
+ CellLabel->"In[39]:=",ExpressionUUID->"fe729b87-b221-4065-b85a-0d953b88ada8"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"fmt", "[", 
+    RowBox[{"v_", ",", 
+     RowBox[{"d_", ":", "3"}]}], "]"}], ":=", 
+   RowBox[{"ToString", "@", 
+    RowBox[{"NumberForm", "[", 
+     RowBox[{
+      RowBox[{"N", "@", "v"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"Infinity", ",", "d"}], "}"}]}], "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"fig", "=", 
+    RowBox[{"PubListPlot", "[", 
+     RowBox[{"data", ",", 
+      RowBox[{"\"\<XLabel\>\"", 
+       "->", "\"\<- \\\\log_{10}\\\\varepsilon\>\""}], ",", "\n", 
+      RowBox[{"\"\<YLabel\>\"", 
+       "->", "\"\<\\\\mathcal{N}_{22}^{cycles}\>\""}], ",", "\n", 
+      RowBox[{"\"\<Joined\>\"", "->", "False"}], ",", 
+      RowBox[{"\"\<GridLines\>\"", "->", "Automatic"}], ",", "\n", 
+      RowBox[{"\"\<PlotMarkers\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"Automatic", ",", "9"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<Colors\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"Darker", "[", "Red", "]"}], "}"}]}], ",", "\n", 
+      RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}], ",", "\n", 
+      RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+      RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+      RowBox[{"AspectRatio", "->", 
+       RowBox[{"2", "/", "3"}]}], ",", "\n", 
+      RowBox[{"PlotRangePadding", "->", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Scaled", "[", "0.009", "]"}], ",", 
+         RowBox[{"Scaled", "[", "0.025", "]"}]}], "}"}]}]}], "]"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"xRange", "=", 
+   RowBox[{"{", 
+    RowBox[{"2", ",", "12"}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"yRange", "=", 
+   RowBox[{"{", 
+    RowBox[{"3", ",", "16.5"}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fitLine", "=", 
+   RowBox[{"Plot", "[", 
+    RowBox[{
+     RowBox[{"fit", "[", "x", "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"x", ",", 
+       RowBox[{"Sequence", "@@", "xRange"}]}], "}"}], ",", "\n", 
+     RowBox[{"PlotStyle", "->", 
+      RowBox[{"Directive", "[", 
+       RowBox[{"DarkRed", ",", 
+        RowBox[{"AbsoluteThickness", "[", "1.5", "]"}]}], "]"}]}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"signA", "=", 
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"a", "<", "0"}], ",", "\"\< - \>\"", ",", "\"\< + \>\""}], 
+    "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"fitLabel", "=", 
+    RowBox[{"Framed", "[", 
+     RowBox[{
+      RowBox[{"MaTeX", "[", 
+       RowBox[{
+        RowBox[{"\"\<\\\\begin{array}{l}\>\"", 
+         "<>", "\"\<\\\\mathcal{N}_{22}^{cycles} \\\\simeq \>\"", "<>", 
+         RowBox[{"fmt", "[", 
+          RowBox[{"-", "b"}], "]"}], 
+         "<>", "\"\<\\\\,\\\\log_{10}\\\\varepsilon\>\"", "<>", "signA", "<>", 
+         RowBox[{"fmt", "[", 
+          RowBox[{"Abs", "[", "a", "]"}], "]"}], "<>", "\"\<\\\\\\\\[4pt]\>\"",
+          "<>", "\"\<\\\\end{array}\>\""}], ",", 
+        RowBox[{"FontSize", "->", "18"}]}], "]"}], ",", "\n", 
+      RowBox[{"Background", "->", "White"}], ",", "\n", 
+      RowBox[{"FrameStyle", "->", 
+       RowBox[{"GrayLevel", "[", "0.7", "]"}]}], ",", "\n", 
+      RowBox[{"FrameMargins", "->", "8"}], ",", 
+      RowBox[{"RoundingRadius", "->", "4"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"xvals", "=", 
+   RowBox[{"data", "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "1"}], "]"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"relRes", "=", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     RowBox[{"fit", "[", "\"\<FitResiduals\>\"", "]"}], "]"}], "/", 
+    RowBox[{"data", "[", 
+     RowBox[{"[", 
+      RowBox[{"All", ",", "2"}], "]"}], "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"logPts", "=", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"#", "[", 
+        RowBox[{"[", "1", "]"}], "]"}], ",", 
+       RowBox[{"Log10", "[", 
+        RowBox[{"#", "[", 
+         RowBox[{"[", "2", "]"}], "]"}], "]"}]}], "}"}], "&"}], "/@", 
+    RowBox[{"Select", "[", 
+     RowBox[{
+      RowBox[{"Transpose", "[", 
+       RowBox[{"{", 
+        RowBox[{"xvals", ",", "relRes"}], "}"}], "]"}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"#", "[", 
+         RowBox[{"[", "2", "]"}], "]"}], ">", "0"}], "&"}]}], "]"}]}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"kmin", "=", 
+   RowBox[{"Floor", "[", 
+    RowBox[{"Min", "[", 
+     RowBox[{"logPts", "[", 
+      RowBox[{"[", 
+       RowBox[{"All", ",", "2"}], "]"}], "]"}], "]"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"kmax", "=", 
+   RowBox[{"Ceiling", "[", 
+    RowBox[{"Max", "[", 
+     RowBox[{"logPts", "[", 
+      RowBox[{"[", 
+       RowBox[{"All", ",", "2"}], "]"}], "]"}], "]"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"kmax", "==", "kmin"}], ",", 
+    RowBox[{"kmax", "=", 
+     RowBox[{"kmin", "+", "1"}]}]}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"tickFS", "=", "14"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"step", "=", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"kmax", "-", "kmin"}], ">", "4"}], ",", "2", ",", "1"}], 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"yTicks", "=", 
+    RowBox[{"Join", "[", 
+     RowBox[{
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"k", ",", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Mod", "[", 
+              RowBox[{
+               RowBox[{"k", "-", "kmin"}], ",", "step"}], "]"}], "==", "0"}], 
+            ",", "\n", 
+            RowBox[{"MaTeX", "[", 
+             RowBox[{
+              RowBox[{"\"\<10^{\>\"", "<>", 
+               RowBox[{"ToString", "[", "k", "]"}], "<>", "\"\<}\>\""}], ",", 
+              
+              RowBox[{"FontSize", "->", "tickFS"}]}], "]"}], 
+            ",", "\"\<\>\""}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0.015", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"k", ",", "kmin", ",", "kmax"}], "}"}]}], "]"}], ",", "\n", 
+      RowBox[{"Flatten", "[", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"k", "+", 
+             RowBox[{"Log10", "[", "m", "]"}]}], ",", "\"\<\>\"", ",", 
+            RowBox[{"{", 
+             RowBox[{"0.008", ",", "0"}], "}"}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"k", ",", "kmin", ",", 
+            RowBox[{"kmax", "-", "1"}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"m", ",", "2", ",", "9"}], "}"}]}], "]"}], ",", "1"}], 
+       "]"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"xTicks", "=", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"#", ",", 
+        RowBox[{"MaTeX", "[", 
+         RowBox[{
+          RowBox[{"ToString", "[", "#", "]"}], ",", 
+          RowBox[{"FontSize", "->", "tickFS"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0.015", ",", "0"}], "}"}]}], "}"}], "&"}], "/@", 
+     RowBox[{"FindDivisions", "[", 
+      RowBox[{
+       RowBox[{"MinMax", "[", "xvals", "]"}], ",", "5"}], "]"}]}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"insetResidual1", "=", 
+    RowBox[{"ListPlot", "[", 
+     RowBox[{"logPts", ",", 
+      RowBox[{"Joined", "->", "True"}], ",", "\n", 
+      RowBox[{"PlotMarkers", "->", 
+       RowBox[{"{", 
+        RowBox[{"Automatic", ",", "6"}], "}"}]}], ",", "\n", 
+      RowBox[{"PlotStyle", "->", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], ",", "\n", 
+      RowBox[{"Frame", "->", "True"}], ",", 
+      RowBox[{"FrameTicks", "->", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"yTicks", ",", "None"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"xTicks", ",", "None"}], "}"}]}], "}"}]}], ",", "\n", 
+      RowBox[{"Epilog", "->", 
+       RowBox[{"Inset", "[", 
+        RowBox[{
+         RowBox[{"MaTeX", "[", 
+          RowBox[{"\"\<|\\\\mathrm{rel.\\\\ residual}|\>\"", ",", 
+           RowBox[{"FontSize", "->", "tickFS"}]}], "]"}], ",", "\n", 
+         RowBox[{"Scaled", "[", 
+          RowBox[{"{", 
+           RowBox[{"0.96", ",", "0.94"}], "}"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"Right", ",", "Top"}], "}"}]}], "]"}]}], ",", "\n", 
+      RowBox[{"FrameStyle", "->", 
+       RowBox[{"Directive", "[", 
+        RowBox[{"Black", ",", "tickFS"}], "]"}]}], ",", "\n", 
+      RowBox[{"GridLines", "->", 
+       RowBox[{"{", 
+        RowBox[{"None", ",", 
+         RowBox[{"Range", "[", 
+          RowBox[{"kmin", ",", "kmax"}], "]"}]}], "}"}]}], ",", "\n", 
+      RowBox[{"GridLinesStyle", "->", 
+       RowBox[{"Directive", "[", 
+        RowBox[{"GrayLevel", "[", "0.85", "]"}], "]"}]}], ",", "\n", 
+      RowBox[{"PlotRange", "->", 
+       RowBox[{"{", 
+        RowBox[{"All", ",", 
+         RowBox[{"{", 
+          RowBox[{"kmin", ",", "kmax"}], "}"}]}], "}"}]}], ",", "\n", 
+      RowBox[{"PlotRangePadding", "->", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Scaled", "[", "0.02", "]"}], ",", 
+         RowBox[{"Scaled", "[", "0.001", "]"}]}], "}"}]}], ",", "\n", 
+      RowBox[{"Background", "->", "White"}], ",", 
+      RowBox[{"ImageSize", "->", "600"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"FinalPlot", "=", 
+    RowBox[{"Show", "[", 
+     RowBox[{"fig", ",", "fitLine", ",", 
+      RowBox[{"PlotRange", "->", 
+       RowBox[{"{", 
+        RowBox[{"xRange", ",", "yRange"}], "}"}]}], ",", "\n", 
+      RowBox[{"Epilog", "->", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"Inset", "[", 
+          RowBox[{"insetResidual1", ",", 
+           RowBox[{"Scaled", "[", 
+            RowBox[{"{", 
+             RowBox[{"0.26", ",", "0.77"}], "}"}], "]"}], ",", "Center", ",", 
+           
+           RowBox[{"Scaled", "[", 
+            RowBox[{"{", 
+             RowBox[{"0.45", ",", "0.45"}], "}"}], "]"}]}], "]"}], ",", "\n", 
+         
+         RowBox[{"Inset", "[", 
+          RowBox[{"fitLabel", ",", 
+           RowBox[{"Scaled", "[", 
+            RowBox[{"{", 
+             RowBox[{"0.97", ",", "0.04"}], "}"}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"Right", ",", "Bottom"}], "}"}]}], "]"}]}], "}"}]}]}], 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"!", 
+     RowBox[{"DirectoryQ", "[", "$PubFigureDirectory", "]"}]}], ",", 
+    RowBox[{"CreateDirectory", "[", "$PubFigureDirectory", "]"}]}], "]"}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Export", "[", 
+    RowBox[{
+     RowBox[{"FileNameJoin", "[", 
+      RowBox[{"{", 
+       RowBox[{
+       "$PubFigureDirectory", ",", "\"\<Ncycles_vs_logeps_e06.pdf\>\""}], 
+       "}"}], "]"}], ",", "FinalPlot"}], "]"}], ";"}], 
+  "\n"}], "\n", "FinalPlot"}], "Code",
+ CellChangeTimes->{{4.006184130217566*^9, 4.0061842397851133`*^9}},
+ CellLabel->"In[44]:=",ExpressionUUID->"6fb3ae73-2551-44da-9b14-a795e99644e0"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figures of Paper II", "Section",ExpressionUUID->"3217459a-cf5a-4c7d-98ae-6fc48b36ac23"],
+
+Cell["\<\
+The panels of Figs. 18 and 20 share one style: Re h_lm/\[CurlyEpsilon] at \
+infinity against u, with the dashed marker u_#. Each panel is exported as \
+h<l><m>Compositee<10 e\[Star]>.pdf (for instance h22Compositee2..pdf).\
+\>", "Text",ExpressionUUID->"6e360422-631c-449b-a9eb-3bf6087715a9"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"compositeModePanel", "[", 
+    RowBox[{"l_", ",", "m_", ",", "eStar_", ",", "epsilon_", ",", "uRange_"}],
+     "]"}], ":=", "\n", 
+   RowBox[{"PlotMergerWaveform", "[", 
+    RowBox[{"l", ",", "m", ",", "\"\<In\>\"", ",", 
+     RowBox[{"Sqrt", "[", "epsilon", "]"}], ",", "epsilon", ",", "\n", 
+     RowBox[{"\"\<e\>\"", "->", "eStar"}], ",", "\n", 
+     RowBox[{"\"\<FileBaseName\>\"", "->", 
+      RowBox[{"\"\<h\>\"", "<>", 
+       RowBox[{"ToString", "[", "l", "]"}], "<>", 
+       RowBox[{"ToString", "[", "m", "]"}], "<>", "\"\<Compositee\>\"", "<>", 
+       
+       RowBox[{"ToString", "[", 
+        RowBox[{"N", "[", 
+         RowBox[{"10", "eStar"}], "]"}], "]"}]}]}], ",", "\n", 
+     RowBox[{"\"\<Markers\>\"", "->", 
+      RowBox[{"{", "\"\<Sharp\>\"", "}"}]}], ",", "\n", 
+     RowBox[{"\"\<MarkerLabelMagnification\>\"", "->", "1.8"}], ",", "\n", 
+     RowBox[{"\"\<Colors\>\"", "->", 
+      RowBox[{"RGBColor", "[", 
+       RowBox[{"0", ",", "0", ",", "0.45"}], "]"}]}], ",", "\n", 
+     RowBox[{"\"\<XLabel\>\"", "->", "\"\<u/M\>\""}], ",", "\n", 
+     RowBox[{"PlotRange", "->", 
+      RowBox[{"{", 
+       RowBox[{"uRange", ",", "All"}], "}"}]}], ",", "\n", 
+     RowBox[{"\"\<Legend\>\"", "->", 
+      RowBox[{"\"\<e_\\\\star= \>\"", "<>", 
+       RowBox[{"ToString", "[", 
+        RowBox[{"N", "[", "eStar", "]"}], "]"}]}]}], ",", "\n", 
+     RowBox[{"\"\<LegendPos\>\"", "->", 
+      RowBox[{"{", 
+       RowBox[{"0.4", ",", "0.9"}], "}"}]}], ",", "\n", 
+     RowBox[{"\"\<LegendMarkerSize\>\"", "->", "0.1"}], ",", "\n", 
+     RowBox[{"\"\<MarkerStyle\>\"", "->", 
+      RowBox[{"Directive", "[", 
+       RowBox[{
+        RowBox[{"GrayLevel", "[", "0.35", "]"}], ",", 
+        RowBox[{"Dashing", "[", 
+         RowBox[{"{", 
+          RowBox[{"0.012", ",", "0.018"}], "}"}], "]"}], ",", "\n", 
+        RowBox[{"AbsoluteThickness", "[", "1.6", "]"}]}], "]"}]}], ",", "\n", 
+     
+     RowBox[{"\"\<MarkerLabelPosition\>\"", "->", "0.97"}]}], "]"}]}], 
+  ";"}]], "Code",
+ CellChangeTimes->{{4.006184270817397*^9, 4.00618430289084*^9}},
+ CellLabel->"In[66]:=",ExpressionUUID->"f8d39181-e47f-46b6-adce-7e96de1c5ccf"],
+
+Cell[CellGroupData[{
+
+Cell["Figure 18: composite (2,2) mode for four eccentricities", "Subsection",ExpressionUUID->"e3debc59-c945-4a2c-88e6-b495fe512e97"],
+
+Cell["\<\
+Paper II, Fig. 18: Re h_22/\[CurlyEpsilon] at infinity for \[CurlyEpsilon] = \
+10\:207b\:2075, \[Psi]_r\[Star] = \[Sqrt]\[CurlyEpsilon] and e\[Star] = 0.2, \
+0.4, 0.6, 0.8. The dashed line marks the onset of plunge u_#.\
+\>", "Text",
+ CellChangeTimes->{
+  4.006184314254983*^9},ExpressionUUID->"4a452562-9c17-446d-9ac7-\
+d0792f2b8798"],
+
+Cell[BoxData[
+ RowBox[{"Column", "[", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"compositeModePanel", "[", 
+     RowBox[{"2", ",", "2", ",", 
+      RowBox[{"#", "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", 
+      RowBox[{"10", "^", 
+       RowBox[{"-", "5"}]}], ",", 
+      RowBox[{"#", "[", 
+       RowBox[{"[", "2", "]"}], "]"}]}], "]"}], "&"}], "/@", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"2", "/", "10"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"200", ",", "1150"}], "}"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"4", "/", "10"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"100", ",", "900"}], "}"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"6", "/", "10"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"100", ",", "900"}], "}"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"8", "/", "10"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"100", ",", "1250"}], "}"}]}], "}"}]}], "}"}]}], 
+  "]"}]], "Code",
+ CellChangeTimes->{{4.006184317611289*^9, 4.006184318771303*^9}},
+ CellLabel->"In[67]:=",ExpressionUUID->"73f5db88-7dad-47f1-ad8c-ec621b22ddfb"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Figure 19: amplitude of the composite (2,2) mode for several mass ratios\
+\>", "Subsection",ExpressionUUID->"d712704f-4dff-4b27-a415-a708b5b82a97"],
+
+Cell["\<\
+Paper II, Fig. 19: |h_22|/\[CurlyEpsilon] at infinity for e\[Star] = 0.6, \
+\[Psi]_r\[Star] = \[Sqrt]\[CurlyEpsilon] and \[CurlyEpsilon] = 10\:207b\.b3, \
+10\:207b\:2074, 10\:207b\:2076, 10\:207b\:2078, on the common axis u (u = 0 \
+at the separatrix crossing). The plunge comes later as \[CurlyEpsilon] \
+decreases, by a delay that grows as |log \[CurlyEpsilon]| (Eqs. 102).\
+\>", "Text",ExpressionUUID->"3b3086d5-6245-4b96-93f6-13cc619f47ec"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"l", "=", "2"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"m", "=", "2"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"e2", " ", "=", " ", 
+    RowBox[{"3", "/", "5"}]}], ";"}], " "}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"epsList2", " ", "=", " ", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"10", "^", 
+       RowBox[{"-", "3"}]}], ",", 
+      RowBox[{"10", "^", 
+       RowBox[{"-", "4"}]}], ",", 
+      RowBox[{"10", "^", 
+       RowBox[{"-", "6"}]}], ",", 
+      RowBox[{"10", "^", 
+       RowBox[{"-", "8"}]}]}], "}"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"data2", " ", "=", " ", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"psirs2", ",", " ", "tr2", ",", " ", "parts2"}], "}"}], ",", 
+        "\n", "    ", 
+        RowBox[{
+         RowBox[{"psirs2", " ", "=", " ", 
+          RowBox[{"Sqrt", "[", "epsI", "]"}]}], ";", " ", "\n", "    ", 
+         RowBox[{"tr2", " ", "=", " ", 
+          RowBox[{"mergerTrajectoryMemo", "[", 
+           RowBox[{"e2", ",", " ", "psirs2", ",", " ", "epsI"}], "]"}]}], ";",
+          "\n", "    ", 
+         RowBox[{"parts2", " ", "=", " ", 
+          RowBox[{"MergerWaveformParts", "[", 
+           RowBox[{
+           "l", ",", " ", "m", ",", " ", "e2", ",", " ", "psirs2", ",", " ", 
+            "epsI", ",", " ", 
+            RowBox[{"\"\<Trajectory\>\"", " ", "->", " ", "tr2"}]}], "]"}]}], 
+         ";", "\n", "    ", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"parts2", "[", "\"\<TimeStart\>\"", "]"}], ",", " ", 
+           RowBox[{"parts2", "[", "\"\<TimeEnd\>\"", "]"}], ",", " ", 
+           RowBox[{"parts2", "[", "\"\<Composite\>\"", "]"}]}], "}"}]}]}], 
+       "]"}], ",", " ", 
+      RowBox[{"{", 
+       RowBox[{"epsI", ",", " ", "epsList2"}], "}"}]}], "]"}]}], ";"}], "\n", 
+  "    "}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"xmin2", " ", "=", " ", 
+    RowBox[{
+     RowBox[{"Min", "[", 
+      RowBox[{"data2", "[", 
+       RowBox[{"[", 
+        RowBox[{"All", ",", " ", "1"}], "]"}], "]"}], "]"}], "+", " ", 
+     "200"}]}], ";"}], " "}], "\n", 
+ RowBox[{
+  RowBox[{"xmax2", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"Max", "[", 
+     RowBox[{"data2", "[", 
+      RowBox[{"[", 
+       RowBox[{"All", ",", " ", "2"}], "]"}], "]"}], "]"}], "+", "40"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"colors2", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"PubColorFunction", "[", "\"\<Inferno\>\"", "]"}], " ", "/@", " ", 
+    RowBox[{"Rescale", "[", 
+     RowBox[{
+      RowBox[{"Range", "[", 
+       RowBox[{"Length", "[", "epsList2", "]"}], "]"}], ",", " ", "\n", 
+      RowBox[{"{", 
+       RowBox[{"1", ",", " ", 
+        RowBox[{"Length", "[", "epsList2", "]"}]}], "}"}], ",", " ", 
+      RowBox[{"{", 
+       RowBox[{"0.1", ",", " ", "0.85"}], "}"}]}], "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"curves2", " ", "=", " ", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"With", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"h", " ", "=", " ", 
+           RowBox[{"data2", "[", 
+            RowBox[{"[", 
+             RowBox[{"k", ",", " ", "3"}], "]"}], "]"}]}], ",", " ", 
+          RowBox[{"te", " ", "=", " ", 
+           RowBox[{"data2", "[", 
+            RowBox[{"[", 
+             RowBox[{"k", ",", " ", "2"}], "]"}], "]"}]}]}], "}"}], ",", "\n",
+         "    ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"NumericQ", "[", "x", "]"}], " ", "&&", " ", 
+           RowBox[{"x", " ", ">", " ", "te"}]}], ",", " ", "Indeterminate", ",",
+           " ", 
+          RowBox[{"Abs", "[", 
+           RowBox[{"h", "[", "x", "]"}], "]"}]}], "]"}]}], "]"}], ",", " ", 
+      RowBox[{"{", 
+       RowBox[{"k", ",", " ", 
+        RowBox[{"Length", "[", "epsList2", "]"}]}], "}"}]}], "]"}]}], ";"}], 
+  "\n", "    "}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"legend2", " ", "=", " ", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"\"\<\\\\varepsilon=10^{\>\"", " ", "<>", " ", 
+        RowBox[{"ToString", "[", 
+         RowBox[{"Round", "[", 
+          RowBox[{"Log10", "[", "#", "]"}], "]"}], "]"}], " ", "<>", 
+        " ", "\"\<}\>\""}], ")"}], " ", "&"}], " ", "/@", " ", "epsList2"}]}],
+    ";"}], "\n"}], "\n", 
+ RowBox[{"fig2", " ", "=", " ", 
+  RowBox[{"PubPlot", "[", 
+   RowBox[{"curves2", ",", " ", 
+    RowBox[{"{", 
+     RowBox[{"x", ",", " ", "xmin2", ",", " ", "xmax2"}], "}"}], ",", " ", 
+    "\n", "   ", 
+    RowBox[{"\"\<XLabel\>\"", " ", "->", " ", "\"\<u/M\>\""}], ",", " ", "\n",
+     "   ", 
+    RowBox[{"\"\<YLabel\>\"", " ", "->", 
+     " ", "\"\<|h_{22}^\\\\infty|/\\\\varepsilon\>\""}], ",", "\n", "  ", 
+    RowBox[{"\"\<Legend\>\"", " ", "->", " ", "legend2"}], ",", " ", "\n", 
+    "  ", 
+    RowBox[{"\"\<Colors\>\"", " ", "->", " ", "colors2"}], ",", " ", "\n", 
+    "  ", 
+    RowBox[{"PlotPoints", " ", "->", " ", "3000"}], ",", " ", "\n", "  ", 
+    RowBox[{"Sequence", " ", "@@", " ", "plotStyle"}], ",", "\n", "  ", 
+    RowBox[{"\"\<LegendPos\>\"", " ", "->", " ", 
+     RowBox[{"{", 
+      RowBox[{"0.87", ",", " ", "0.65"}], "}"}]}], ",", "\n", "  ", 
+    RowBox[{"\"\<LegendColumns\>\"", " ", "->", " ", "1"}], ",", "\n", "  ", 
+    RowBox[{"AspectRatio", " ", "->", " ", 
+     RowBox[{"2", "/", "3"}]}], ",", "\n", "  ", 
+    RowBox[{"PlotRangePadding", " ", "->", " ", 
+     RowBox[{"{", 
+      RowBox[{"None", ",", " ", 
+       RowBox[{"Scaled", "[", "0.03", "]"}]}], "}"}]}], ",", "\n", "  ", 
+    RowBox[{"\"\<GridLines\>\"", " ", "->", " ", "Automatic"}], ",", "\n", 
+    " ", 
+    RowBox[{"\"\<GridLinesStyle\>\"", " ", "->", " ", 
+     RowBox[{"Directive", "[", 
+      RowBox[{
+       RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", " ", 
+       RowBox[{"AbsoluteThickness", "[", "0.4", "]"}]}], "]"}]}], ",", "\n", 
+    "  ", 
+    RowBox[{"\"\<FontSize\>\"", " ", "->", " ", "22"}], ",", " ", "\n", "  ", 
+    
+    RowBox[{"\"\<TickFontSize\>\"", " ", "->", " ", "22"}], ",", "\n", "   ", 
+    
+    RowBox[{"\"\<ImageWidth\>\"", " ", "->", " ", "600"}], ",", " ", "\n", 
+    "   ", 
+    RowBox[{"\"\<LegendFontSize\>\"", " ", "->", " ", "22"}], ",", " ", "\n", 
+    "   ", 
+    RowBox[{"\"\<LegendMarkerSize\>\"", " ", "->", " ", "20"}], ",", "\n", 
+    "  ", 
+    RowBox[{"\"\<FileBaseName\>\"", " ", "->", 
+     " ", "\"\<composite_mode22_massratio_scaling_e06\>\""}]}], 
+   "]"}]}]}], "Code",
+ CellChangeTimes->{4.00618436098882*^9},
+ CellLabel->"In[68]:=",ExpressionUUID->"e25dcbfc-c1e2-4c4e-9714-4c17ebe210ff"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figure 20: subdominant modes (2,1), (3,3), (3,2) and (4,4)", \
+"Subsection",ExpressionUUID->"e138ffb3-a971-4d77-9658-8e2821bf8c21"],
+
+Cell["\<\
+Paper II, Fig. 20: Re h_lm/\[CurlyEpsilon] at infinity of the (2,1), (3,3), \
+(3,2) and (4,4) modes, for e\[Star] = 0.6, \[CurlyEpsilon] = 10\:207b\:2075 \
+and \[Psi]_r\[Star] = \[Sqrt]\[CurlyEpsilon]. The dashed line marks u_#, \
+common to all modes.\
+\>", "Text",ExpressionUUID->"dd64f571-4bce-4d9f-97dc-3e3a54d5c189"],
+
+Cell[BoxData[
+ RowBox[{"Column", "[", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"compositeModePanel", "[", 
+     RowBox[{
+      RowBox[{"#", "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", 
+      RowBox[{"#", "[", 
+       RowBox[{"[", "2", "]"}], "]"}], ",", 
+      RowBox[{"6", "/", "10"}], ",", 
+      RowBox[{"10", "^", 
+       RowBox[{"-", "5"}]}], ",", 
+      RowBox[{"{", 
+       RowBox[{"100", ",", "900"}], "}"}]}], "]"}], "&"}], "/@", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"2", ",", "1"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3", ",", "3"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3", ",", "2"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4", ",", "4"}], "}"}]}], "}"}]}], "]"}]], "Code",
+ CellChangeTimes->{{4.006184442252626*^9, 4.006184442506227*^9}, {
+  4.0061845044393797`*^9, 4.0061845051004*^9}},
+ CellLabel->"In[79]:=",ExpressionUUID->"ddc6e1c0-17f5-40de-8f37-bb611b91e7eb"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+Evaluator->"Local",
+WindowSize->{961, 941},
+WindowMargins->{{Automatic, 0}, {Automatic, 1}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"a9cfed5d-6641-49b3-a998-ba4c6ecc7d3d"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 131, 2, 29, "Input",ExpressionUUID->"8f967b79-4dec-4aeb-9f18-a9b4d50ee4fc"],
+Cell[CellGroupData[{
+Cell[710, 26, 143, 2, 157, "Title",ExpressionUUID->"d7e4d08d-244f-43d3-b302-13eebf7b7974"],
+Cell[856, 30, 1158, 19, 218, "Text",ExpressionUUID->"7c415421-5347-4cdc-a1c0-1ecc60ee3590"],
+Cell[CellGroupData[{
+Cell[2039, 53, 79, 0, 66, "Section",ExpressionUUID->"8f119cd0-7abc-47ea-ac80-e0cadeb3127c"],
+Cell[2121, 55, 1146, 35, 183, "Code",ExpressionUUID->"cecf2798-8ea8-4d2c-8ae4-80ca68585000"],
+Cell[3270, 92, 484, 7, 87, "Text",ExpressionUUID->"af396486-8aef-48f8-af23-91c550f8a6ea"],
+Cell[3757, 101, 1039, 27, 220, "Code",ExpressionUUID->"84250c7e-7256-4f79-98bc-3d00f87ff150"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4833, 133, 92, 0, 66, "Section",ExpressionUUID->"2f37c7c2-377c-43a2-8f3d-fdf5618c32ca"],
+Cell[CellGroupData[{
+Cell[4950, 137, 85, 0, 53, "Subsection",ExpressionUUID->"011173f3-d612-4ca2-acb5-939dea37991a"],
+Cell[5038, 139, 1088, 17, 70, "Text",ExpressionUUID->"b3164679-f062-4592-9556-c59b366d26f5"],
+Cell[6129, 158, 17365, 434, 70, "Code",ExpressionUUID->"4508fe1e-ba58-4b0e-8bde-43de862d3604"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[23531, 597, 87, 0, 70, "Subsection",ExpressionUUID->"5c9a5f3f-be4e-4d14-902d-340beec5429e"],
+Cell[23621, 599, 542, 8, 70, "Text",ExpressionUUID->"1a12eb38-8872-4394-805f-cc67acfb7d21"],
+Cell[24166, 609, 6360, 156, 70, "Code",ExpressionUUID->"d50bf391-0a4a-4ea7-8118-de55c15d83dd"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[30563, 770, 117, 0, 70, "Subsection",ExpressionUUID->"97557406-8284-4d93-abea-94939a3eb8bf"],
+Cell[30683, 772, 1163, 18, 70, "Text",ExpressionUUID->"c9a03d74-3da3-4350-9d00-b89605ebbcc2"],
+Cell[31849, 792, 20170, 477, 70, "Code",ExpressionUUID->"56ab2c45-740e-49a3-8c6e-1d3f0e88c4e6"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[52068, 1275, 92, 0, 70, "Section",ExpressionUUID->"249f83c0-e071-4908-b554-9ace2264caf2"],
+Cell[CellGroupData[{
+Cell[52185, 1279, 130, 0, 70, "Subsection",ExpressionUUID->"2392b410-8d5f-49c7-800c-5091f090d5f3"],
+Cell[52318, 1281, 488, 7, 70, "Text",ExpressionUUID->"09a17941-81a4-420f-8b19-00350f4ff073"],
+Cell[52809, 1290, 5514, 142, 70, "Code",ExpressionUUID->"ae64f916-28b1-4dba-aff6-b1d99d3ff65b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[58360, 1437, 132, 0, 70, "Subsection",ExpressionUUID->"aabb4d0a-4d0c-4270-b472-0fdb6eed1d88"],
+Cell[58495, 1439, 604, 8, 70, "Text",ExpressionUUID->"79ba6f04-b73c-41ee-9167-70f76a637f89"],
+Cell[59102, 1449, 1604, 43, 70, "Code",ExpressionUUID->"57797e06-7b4a-49f3-a513-bdce1aae0cea"],
+Cell[60709, 1494, 1683, 43, 70, "Code",ExpressionUUID->"a87aff63-c17f-4fc7-bbce-ebc9f0b0d6b5"],
+Cell[62395, 1539, 1091, 31, 70, "Code",ExpressionUUID->"fe729b87-b221-4065-b85a-0d953b88ada8"],
+Cell[63489, 1572, 10964, 313, 70, "Code",ExpressionUUID->"6fb3ae73-2551-44da-9b14-a795e99644e0"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[74502, 1891, 93, 0, 70, "Section",ExpressionUUID->"3217459a-cf5a-4c7d-98ae-6fc48b36ac23"],
+Cell[74598, 1893, 301, 4, 70, "Text",ExpressionUUID->"6e360422-631c-449b-a9eb-3bf6087715a9"],
+Cell[74902, 1899, 2180, 48, 70, "Code",ExpressionUUID->"f8d39181-e47f-46b6-adce-7e96de1c5ccf"],
+Cell[CellGroupData[{
+Cell[77107, 1951, 132, 0, 70, "Subsection",ExpressionUUID->"e3debc59-c945-4a2c-88e6-b495fe512e97"],
+Cell[77242, 1953, 345, 7, 70, "Text",ExpressionUUID->"4a452562-9c17-446d-9ac7-d0792f2b8798"],
+Cell[77590, 1962, 1166, 36, 70, "Code",ExpressionUUID->"73f5db88-7dad-47f1-ad8c-ec621b22ddfb"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[78793, 2003, 157, 2, 70, "Subsection",ExpressionUUID->"d712704f-4dff-4b27-a415-a708b5b82a97"],
+Cell[78953, 2007, 454, 6, 70, "Text",ExpressionUUID->"3b3086d5-6245-4b96-93f6-13cc619f47ec"],
+Cell[79410, 2015, 6584, 175, 70, "Code",ExpressionUUID->"e25dcbfc-c1e2-4c4e-9714-4c17ebe210ff"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[86031, 2195, 137, 1, 70, "Subsection",ExpressionUUID->"e138ffb3-a971-4d77-9658-8e2821bf8c21"],
+Cell[86171, 2198, 330, 5, 70, "Text",ExpressionUUID->"dd64f571-4bce-4d9f-97dc-3e3a54d5c189"],
+Cell[86504, 2205, 937, 27, 70, "Code",ExpressionUUID->"ddc6e1c0-17f5-40de-8f37-bb611b91e7eb"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

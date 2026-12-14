@@ -1,0 +1,2656 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    100917,       2646]
+NotebookOptionsPosition[     92775,       2523]
+NotebookOutlinePosition[     93186,       2540]
+CellTagsIndexPosition[     93143,       2537]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData["Quit"], "Input",
+ CellLabel->"In[47]:=",ExpressionUUID->"2fcb8bcb-9504-4d82-9d2d-fe5c6305e12f"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Energy and angular-momentum fluxes of the homoclinic orbit: figures and \
+tables of Papers I and II\
+\>", "Title",ExpressionUUID->"587dfac7-0c25-4c47-b84a-9ee4ab10fc6e"],
+
+Cell["\<\
+Reads the energy and angular-momentum rates tabulated by Fluxes.wls along the \
+homoclinic orbit (folder Fluxes/: rates radiated to infinity and absorbed by \
+the horizon, summed over (l, m), against the tortoise coordinate x_p of the \
+particle) and produces: Paper II, Fig. 16 (rates at infinity and at the \
+horizon); Paper II, Fig. 17 (Mino-time balance integrand); Paper II, Table \
+III, identical to Paper I, Table I (Delta_#(0+) and v_#/Sqrt[epsilon]); Paper \
+I, Fig. 11; and the comparison with the circular-orbit fluxes of \
+https://arxiv.org/abs/1207.5167 quoted in Paper II, Sec. VI B. Figures are \
+exported as PDF to $PubFigureDirectory (the figures/ folder next to the \
+packages).\
+\>", "Text",ExpressionUUID->"f932121c-7ede-45fa-8745-4932bd7f4ca5"],
+
+Cell[CellGroupData[{
+
+Cell["Setup", "Section",ExpressionUUID->"ef56efe8-36b9-491e-8eaf-0aa1226b75d7"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"SetDirectory", "[", 
+   RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<MaTeX`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<PubPlots`\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<EccentricMergerRingdown`\>\"", "]"}], 
+  ";"}]}], "Code",
+ CellLabel->"In[1]:=",ExpressionUUID->"d323301d-9f3c-45f2-a905-0477e7353fc3"],
+
+Cell["\<\
+Inferno colour map: inferno[t] runs from near black (t = 0) to pale yellow (t \
+= 1).\
+\>", "Text",ExpressionUUID->"8142c5b4-6125-4112-9c08-3f993d8bb975"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"infernocolors", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.0015", ",", " ", "0.0005", ",", " ", "0.0139"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.0423", ",", " ", "0.0281", ",", " ", "0.1411"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.1293", ",", " ", "0.0473", ",", " ", "0.2908"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.2383", ",", " ", "0.0366", ",", " ", "0.3964"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.3415", ",", " ", "0.0623", ",", " ", "0.4294"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.4412", ",", " ", "0.0993", ",", " ", "0.4316"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.5409", ",", " ", "0.1347", ",", " ", "0.4151"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.6401", ",", " ", "0.1714", ",", " ", "0.3811"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.7357", ",", " ", "0.2159", ",", " ", "0.3302"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.8224", ",", " ", "0.2752", ",", " ", "0.2661"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.8943", ",", " ", "0.3534", ",", " ", "0.1936"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9470", ",", " ", "0.4492", ",", " ", "0.1153"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9784", ",", " ", "0.5579", ",", " ", "0.0349"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9879", ",", " ", "0.6753", ",", " ", "0.0653"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9746", ",", " ", "0.7977", ",", " ", "0.2063"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9476", ",", " ", "0.9174", ",", " ", "0.4107"}], "]"}], ",", 
+     " ", 
+     RowBox[{"RGBColor", "[", 
+      RowBox[{"0.9884", ",", " ", "0.9984", ",", " ", "0.6449"}], "]"}]}], 
+    "}"}]}], ";"}]], "Code",
+ CellLabel->"In[5]:=",ExpressionUUID->"b83ace3c-d9af-48b2-bf09-ed4ba953dc6b"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"inferno", "[", "t_", "]"}], ":=", 
+   RowBox[{"Blend", "[", 
+    RowBox[{
+     RowBox[{"infernocolors", "[", 
+      RowBox[{"[", 
+       RowBox[{"2", ";;", 
+        RowBox[{"-", "2"}]}], "]"}], "]"}], ",", "t"}], "]"}]}], 
+  ";"}]], "Code",
+ CellLabel->"In[6]:=",ExpressionUUID->"9a88229c-2596-4ad0-ab10-9a1b31ccc7bd"],
+
+Cell["\<\
+Flux tables are looked for in Fluxes/ first, then next to this notebook. \
+Fluxes.wls writes them as \
+flux_data_<energy|momentum>_<orbit>_<infinity|horizon>_tortoise.csv, with \
+columns e, x, sr, flux (x is the tortoise coordinate of the particle, sr its \
+radial branch).\
+\>", "Text",ExpressionUUID->"e85fcd5a-4d36-4bdd-a748-eeea850a8fd3"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"$fluxDirs", " ", "=", " ", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"FileNameJoin", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"NotebookDirectory", "[", "]"}], ",", 
+         " ", "\"\<Fluxes\>\""}], "}"}], "]"}], ",", " ", 
+      RowBox[{"NotebookDirectory", "[", "]"}]}], "}"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"FluxFile", "[", 
+    RowBox[{"quantity_", ",", " ", "part_", ",", " ", "orbit_"}], "]"}], " ", 
+   ":=", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"name", ",", " ", "hits"}], "}"}], ",", "\n", "  ", 
+     RowBox[{
+      RowBox[{"name", " ", "=", " ", 
+       RowBox[{"StringJoin", "[", 
+        RowBox[{"\"\<flux_data_\>\"", ",", " ", "quantity", ",", 
+         " ", "\"\<_\>\"", ",", " ", "orbit", ",", " ", "\"\<_\>\"", ",", 
+         "\n", "    ", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"part", " ", "===", " ", "\"\<In\>\""}], ",", 
+           " ", "\"\<infinity\>\"", ",", " ", "\"\<horizon\>\""}], "]"}], ",",
+          " ", "\"\<_tortoise.csv\>\""}], "]"}]}], ";", "\n", "  ", 
+      RowBox[{"hits", " ", "=", " ", 
+       RowBox[{"Select", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"FileNameJoin", "[", 
+            RowBox[{"{", 
+             RowBox[{"#", ",", " ", "name"}], "}"}], "]"}], " ", "&"}], " ", "/@",
+           " ", "$fluxDirs"}], ",", " ", "FileExistsQ"}], "]"}]}], ";", "\n", 
+      "  ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"hits", " ", "===", " ", 
+         RowBox[{"{", "}"}]}], ",", " ", "$Failed", ",", " ", 
+        RowBox[{"First", "[", "hits", "]"}]}], "]"}]}]}], "\n", "]"}]}], 
+  ";"}]}], "Code",
+ CellLabel->"In[7]:=",ExpressionUUID->"559dde18-6fc2-4d74-bb49-08cd9a1b7e85"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Data layer", "Section",ExpressionUUID->"a76b0504-ff30-4b13-bfa3-b17eff9e2b98"],
+
+Cell["\<\
+The CSV carries the eccentricity and the tortoise coordinate as quoted \
+strings (an exact rational and a 30-digit number), the branch and the flux as \
+plain numbers. The eccentricity is kept exact, because it is the key \
+everything else is addressed by; a machine-precision 0.1 would never match \
+the 1/10 written in the file.\
+\>", "Text",ExpressionUUID->"e512d26e-e6c9-439a-ba4f-5330eda1439f"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"num", "[", "v_String", "]"}], " ", ":=", " ", 
+   RowBox[{"ToExpression", "[", "v", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"num", "[", "v_", "]"}], " ", ":=", " ", "v"}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"LoadFluxRows", "[", 
+    RowBox[{"quantity_", ",", " ", "part_", ",", " ", "orbit_"}], "]"}], " ", 
+   ":=", " ", 
+   RowBox[{
+    RowBox[{"LoadFluxRows", "[", 
+     RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}], " ", "=",
+     "\n", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"file", ",", " ", "raw"}], "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"file", " ", "=", " ", 
+        RowBox[{"FluxFile", "[", 
+         RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}]}], ";",
+        "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"file", " ", "===", " ", "$Failed"}], ",", " ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+       RowBox[{"raw", " ", "=", " ", 
+        RowBox[{"Rest", "[", 
+         RowBox[{"Import", "[", 
+          RowBox[{"file", ",", " ", "\"\<CSV\>\""}], "]"}], "]"}]}], ";", 
+       "\n", "  ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"num", "[", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"N", "[", 
+            RowBox[{"num", "[", 
+             RowBox[{"#", "[", 
+              RowBox[{"[", "2", "]"}], "]"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"Round", "[", 
+            RowBox[{"num", "[", 
+             RowBox[{"#", "[", 
+              RowBox[{"[", "3", "]"}], "]"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"N", "[", 
+            RowBox[{"num", "[", 
+             RowBox[{"#", "[", 
+              RowBox[{"[", "4", "]"}], "]"}], "]"}], "]"}]}], "}"}], " ", 
+         "&"}], " ", "/@", " ", "raw"}]}]}], "\n", " ", "]"}]}]}], 
+  ";"}]}], "Code",
+ CellLabel->"In[9]:=",ExpressionUUID->"bc26a1bd-074e-49f8-b2a9-27435e7e1907"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"FluxGroups", "[", 
+     RowBox[{"quantity_", ",", " ", "part_", ",", " ", "orbit_"}], "]"}], " ",
+     ":=", " ", 
+    RowBox[{
+     RowBox[{"FluxGroups", "[", 
+      RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}], " ", "=",
+      "\n", " ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rows", " ", "=", " ", 
+         RowBox[{"LoadFluxRows", "[", 
+          RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}]}], 
+        "}"}], ",", "\n", "  ", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"rows", " ", "===", " ", "$Failed"}], ",", " ", 
+          RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+        RowBox[{"GroupBy", "[", 
+         RowBox[{"rows", ",", " ", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"#", "[", 
+              RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+             RowBox[{"#", "[", 
+              RowBox[{"[", "3", "]"}], "]"}]}], "}"}], " ", "&"}], ",", " ", 
+          RowBox[{
+           RowBox[{"SortBy", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"#", "[", 
+                  RowBox[{"[", "2", "]"}], "]"}], ",", " ", 
+                 RowBox[{"#", "[", 
+                  RowBox[{"[", "4", "]"}], "]"}]}], "}"}], " ", "&"}], " ", "/@",
+               " ", "#"}], ",", " ", "First"}], "]"}], " ", "&"}]}], 
+         "]"}]}]}], "\n", " ", "]"}]}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"AvailableEcc", "[", 
+     RowBox[{"quantity_", ",", " ", "part_", ",", " ", "orbit_"}], "]"}], " ",
+     ":=", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"g", " ", "=", " ", 
+        RowBox[{"FluxGroups", "[", 
+         RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}]}], 
+       "}"}], ",", "\n", "  ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"g", " ", "===", " ", "$Failed"}], ",", " ", 
+        RowBox[{"{", "}"}], ",", " ", 
+        RowBox[{"Sort", "[", 
+         RowBox[{"DeleteDuplicates", "[", 
+          RowBox[{"First", " ", "/@", " ", 
+           RowBox[{"Keys", "[", "g", "]"}]}], "]"}], "]"}]}], "]"}]}], 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"AvailableBranches", "[", 
+    RowBox[{"quantity_", ",", " ", "part_", ",", " ", "orbit_"}], "]"}], " ", 
+   ":=", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"g", " ", "=", " ", 
+       RowBox[{"FluxGroups", "[", 
+        RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}]}], 
+      "}"}], ",", "\n", "  ", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"g", " ", "===", " ", "$Failed"}], ",", " ", 
+       RowBox[{"{", "}"}], ",", " ", 
+       RowBox[{"Sort", "[", 
+        RowBox[{"DeleteDuplicates", "[", 
+         RowBox[{"Last", " ", "/@", " ", 
+          RowBox[{"Keys", "[", "g", "]"}]}], "]"}], "]"}]}], "]"}]}], "]"}]}],
+   ";"}]}], "Code",
+ CellLabel->"In[12]:=",ExpressionUUID->"f90dcf53-3976-41f8-8065-690971627630"],
+
+Cell[CellGroupData[{
+
+Cell["What is on disk", "Subsection",ExpressionUUID->"4eea25f1-54df-42a5-8c6e-03d9b349ae0b"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"CoverageTable", "[", "]"}], " ", ":=", " ", 
+   RowBox[{"Grid", "[", "\n", "  ", 
+    RowBox[{
+     RowBox[{"Prepend", "[", "\n", "    ", 
+      RowBox[{
+       RowBox[{"Flatten", "[", 
+        RowBox[{
+         RowBox[{"Table", "[", "\n", "      ", 
+          RowBox[{
+           RowBox[{"Module", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"f", " ", "=", " ", 
+                RowBox[{"FluxFile", "[", 
+                 RowBox[{"q", ",", " ", "p", ",", " ", "o"}], "]"}]}], ",", 
+               " ", "ecc"}], "}"}], ",", "\n", "        ", 
+             RowBox[{
+              RowBox[{"ecc", " ", "=", " ", 
+               RowBox[{"AvailableEcc", "[", 
+                RowBox[{"q", ",", " ", "p", ",", " ", "o"}], "]"}]}], ";", 
+              "\n", "        ", 
+              RowBox[{"{", 
+               RowBox[{
+               "o", ",", " ", "p", ",", " ", "q", ",", "\n", "         ", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"f", " ", "===", " ", "$Failed"}], ",", " ", 
+                  RowBox[{"Style", "[", 
+                   RowBox[{"\"\<absent\>\"", ",", " ", "Gray"}], "]"}], ",", 
+                  " ", 
+                  RowBox[{"Style", "[", 
+                   RowBox[{"\"\<present\>\"", ",", " ", 
+                    RowBox[{"Darker", "[", "Green", "]"}]}], "]"}]}], "]"}], ",",
+                 "\n", "         ", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"ecc", " ", "===", " ", 
+                   RowBox[{"{", "}"}]}], ",", " ", "\"\<-\>\"", ",", " ", 
+                  RowBox[{"Row", "[", 
+                   RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"Length", "[", "ecc", "]"}], ",", 
+                    " ", "\"\<  (\>\"", ",", " ", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"ecc", ",", " ", "\"\<, \>\""}], "]"}], ",", 
+                    " ", "\"\<)\>\""}], "}"}], "]"}]}], "]"}], ",", "\n", 
+                "         ", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"ecc", " ", "===", " ", 
+                   RowBox[{"{", "}"}]}], ",", " ", "\"\<-\>\"", ",", " ", 
+                  RowBox[{"Row", "[", 
+                   RowBox[{
+                    RowBox[{"AvailableBranches", "[", 
+                    RowBox[{"q", ",", " ", "p", ",", " ", "o"}], "]"}], ",", 
+                    " ", "\"\<, \>\""}], "]"}]}], "]"}]}], "}"}]}]}], "\n", 
+            "      ", "]"}], ",", "\n", "      ", 
+           RowBox[{"{", 
+            RowBox[{"o", ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"\"\<homoclinic\>\"", ",", " ", "\"\<plunge\>\""}], 
+              "}"}]}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"p", ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"\"\<In\>\"", ",", " ", "\"\<Up\>\""}], "}"}]}], "}"}], 
+           ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"q", ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"\"\<energy\>\"", ",", " ", "\"\<momentum\>\""}], 
+              "}"}]}], "}"}]}], "]"}], ",", " ", "2"}], "]"}], ",", "\n", 
+       "    ", 
+       RowBox[{"{", 
+        RowBox[{"\"\<orbit\>\"", ",", " ", "\"\<part\>\"", ",", 
+         " ", "\"\<quantity\>\"", ",", " ", "\"\<file\>\"", ",", 
+         " ", "\"\<eccentricities\>\"", ",", " ", "\"\<branches\>\""}], 
+        "}"}]}], "]"}], ",", "\n", "  ", 
+     RowBox[{"Frame", " ", "->", " ", "All"}], ",", " ", 
+     RowBox[{"Alignment", " ", "->", " ", "Left"}], ",", "\n", "  ", 
+     RowBox[{"Background", " ", "->", " ", 
+      RowBox[{"{", 
+       RowBox[{"None", ",", " ", 
+        RowBox[{"{", 
+         RowBox[{"LightGray", ",", " ", "None"}], "}"}]}], "}"}]}]}], "]"}]}],
+   ";"}]], "Code",
+ CellLabel->"In[15]:=",ExpressionUUID->"0fda4654-6052-46cf-b1f5-4bd8c2b752ee"],
+
+Cell[BoxData[
+ RowBox[{"CoverageTable", "[", "]"}]], "Input",
+ CellLabel->"In[16]:=",ExpressionUUID->"414d0e2a-1cde-4612-b74f-88052766e2af"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Geometry", "Section",ExpressionUUID->"012e24ad-85dd-46c4-9643-1900ce573b6d"],
+
+Cell["\<\
+r_star = (6 + 2 e_star)/(1 + e_star) is the radius of the unstable circular \
+orbit that the homoclinic orbit asymptotes to, r_a = (6 + 2 e_star)/(1 - \
+e_star) its apoapsis, and Omega_star = r_star^(-3/2) the orbital frequency of \
+that circular orbit. x = r + 2 log(r/2 - 1) is the tortoise coordinate; \
+TortoiseToR inverts it.\
+\>", "Text",
+ CellChangeTimes->{{4.0061858253277893`*^9, 
+  4.0061858281428947`*^9}},ExpressionUUID->"6776760d-4dca-4dcb-a497-\
+1b485ebd76e4"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"rsOf", "[", "e_", "]"}], " ", ":=", " ", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{"6", " ", "+", " ", 
+      RowBox[{"2", " ", "e"}]}], ")"}], "/", 
+    RowBox[{"(", 
+     RowBox[{"1", " ", "+", " ", "e"}], ")"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"raOf", "[", "e_", "]"}], " ", ":=", " ", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{"6", " ", "+", " ", 
+      RowBox[{"2", " ", "e"}]}], ")"}], "/", 
+    RowBox[{"(", 
+     RowBox[{"1", " ", "-", " ", "e"}], ")"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"rToTortoise", "[", "r_", "]"}], " ", ":=", " ", 
+   RowBox[{"r", " ", "+", " ", 
+    RowBox[{"2", " ", 
+     RowBox[{"Log", "[", 
+      RowBox[{
+       RowBox[{"r", "/", "2"}], " ", "-", " ", "1"}], "]"}]}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"TortoiseToR", "[", "x_", "]"}], " ", ":=", " ", 
+   RowBox[{"2", " ", 
+    RowBox[{"(", 
+     RowBox[{"1", " ", "+", " ", 
+      RowBox[{"ProductLog", "[", 
+       RowBox[{"Sqrt", "[", 
+        RowBox[{"E", "^", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", "2"}], " ", "+", " ", "x"}], ")"}]}], "]"}], "]"}]}], 
+     ")"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"OmegaStar", "[", "e_", "]"}], " ", ":=", " ", 
+   RowBox[{
+    RowBox[{"rsOf", "[", "e", "]"}], "^", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"-", "3"}], "/", "2"}], ")"}]}]}], ";"}]}], "Code",
+ CellLabel->"In[17]:=",ExpressionUUID->"d6b7366b-2f01-4711-9e53-4776889f07d6"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Sampled curves", "Section",ExpressionUUID->"ae184194-55f9-4182-85f2-cb8a77d952e1"],
+
+Cell["\<\
+Every curve is available against the tortoise coordinate x_p, which is what \
+the files store, or against the areal radius r_p. The two are related by x = \
+r + 2 log(r/2 - 1), so the r-indexed samples are the same data with the \
+abscissa mapped through; nothing is re-interpolated to produce them.\
+\>", "Text",ExpressionUUID->"38e64a58-0f08-4806-aef0-1a2205302abe"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"PairsX", "[", 
+     RowBox[{
+     "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+      " ", "sr_"}], "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"g", " ", "=", " ", 
+        RowBox[{"FluxGroups", "[", 
+         RowBox[{"quantity", ",", " ", "part", ",", " ", "orbit"}], "]"}]}], 
+       "}"}], ",", "\n", "  ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"g", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+         RowBox[{"!", " ", 
+          RowBox[{"KeyExistsQ", "[", 
+           RowBox[{"g", ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"e", ",", " ", "sr"}], "}"}]}], "]"}]}]}], ",", " ", 
+        "$Failed", ",", " ", 
+        RowBox[{"g", "[", 
+         RowBox[{"{", 
+          RowBox[{"e", ",", " ", "sr"}], "}"}], "]"}]}], "]"}]}], "]"}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"PairsR", "[", 
+    RowBox[{
+    "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+     " ", "sr_"}], "]"}], " ", ":=", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"px", " ", "=", " ", 
+       RowBox[{"PairsX", "[", 
+        RowBox[{
+        "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",", 
+         " ", "sr"}], "]"}]}], "}"}], ",", "\n", "  ", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"px", " ", "===", " ", "$Failed"}], ",", " ", "$Failed", ",", 
+       " ", 
+       RowBox[{"SortBy", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"TortoiseToR", "[", 
+              RowBox[{"#", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], "]"}], ",", " ", 
+             RowBox[{"#", "[", 
+              RowBox[{"[", "2", "]"}], "]"}]}], "}"}], " ", "&"}], " ", "/@", 
+          " ", "px"}], ",", " ", "First"}], "]"}]}], "]"}]}], "]"}]}], 
+  ";"}]}], "Code",
+ CellLabel->"In[22]:=",ExpressionUUID->"9dcb69b7-fc42-42a1-98c4-80799dfc77be"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"InterpX", "[", 
+     RowBox[{
+     "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+      " ", "sr_"}], "]"}], " ", ":=", " ", 
+    RowBox[{
+     RowBox[{"InterpX", "[", 
+      RowBox[{
+      "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",", 
+       " ", "sr"}], "]"}], " ", "=", "\n", "  ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"d", " ", "=", " ", 
+         RowBox[{"PairsX", "[", 
+          RowBox[{
+          "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",",
+            " ", "sr"}], "]"}]}], "}"}], ",", "\n", "   ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"d", " ", "===", " ", "$Failed"}], ",", " ", "$Failed", ",", 
+         " ", 
+         RowBox[{"Interpolation", "[", "d", "]"}]}], "]"}]}], "]"}]}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"InterpR", "[", 
+     RowBox[{
+     "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+      " ", "sr_"}], "]"}], " ", ":=", " ", 
+    RowBox[{
+     RowBox[{"InterpR", "[", 
+      RowBox[{
+      "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",", 
+       " ", "sr"}], "]"}], " ", "=", "\n", "  ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"d", " ", "=", " ", 
+         RowBox[{"PairsR", "[", 
+          RowBox[{
+          "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",",
+            " ", "sr"}], "]"}]}], "}"}], ",", "\n", "   ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"d", " ", "===", " ", "$Failed"}], ",", " ", "$Failed", ",", 
+         " ", 
+         RowBox[{"Interpolation", "[", "d", "]"}]}], "]"}]}], "]"}]}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"DomainOf", "[", "f_", "]"}], " ", ":=", " ", 
+   RowBox[{"First", "[", 
+    RowBox[{"f", "[", "\"\<Domain\>\"", "]"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"CommonDomain", "[", "fs_List", "]"}], " ", ":=", " ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Max", "[", 
+      RowBox[{"First", " ", "/@", " ", 
+       RowBox[{"(", 
+        RowBox[{"DomainOf", " ", "/@", " ", "fs"}], ")"}]}], "]"}], ",", " ", 
+     
+     RowBox[{"Min", "[", 
+      RowBox[{"Last", " ", "/@", " ", 
+       RowBox[{"(", 
+        RowBox[{"DomainOf", " ", "/@", " ", "fs"}], ")"}]}], "]"}]}], "}"}]}],
+   ";"}]}], "Code",
+ CellLabel->"In[24]:=",ExpressionUUID->"a94e1743-9d6e-4be2-bead-2a4a89ad604b"],
+
+Cell["\<\
+\"Total\" is the sum of \"In\" and \"Up\"; it is only defined where both \
+tables exist, hence the common domain.\
+\>", "Text",ExpressionUUID->"6f986d3f-4970-4c5d-87c9-42c9ba53961c"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"BaseInterps", "[", 
+     RowBox[{
+     "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+      " ", "sr_"}], "]"}], " ", ":=", "\n", "  ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", "fs", "}"}], ",", "\n", "   ", 
+      RowBox[{
+       RowBox[{"fs", " ", "=", " ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"part", " ", "===", " ", "\"\<Total\>\""}], ",", "\n", 
+          "     ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"InterpR", "[", 
+             RowBox[{
+             "quantity", ",", " ", "\"\<In\>\"", ",", " ", "orbit", ",", " ", 
+              "e", ",", " ", "sr"}], "]"}], ",", " ", 
+            RowBox[{"InterpR", "[", 
+             RowBox[{
+             "quantity", ",", " ", "\"\<Up\>\"", ",", " ", "orbit", ",", " ", 
+              "e", ",", " ", "sr"}], "]"}]}], "}"}], ",", "\n", "     ", 
+          RowBox[{"{", 
+           RowBox[{"InterpR", "[", 
+            RowBox[{
+            "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",",
+              " ", "sr"}], "]"}], "}"}]}], "]"}]}], ";", "\n", "   ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"MemberQ", "[", 
+          RowBox[{"fs", ",", " ", "$Failed"}], "]"}], ",", " ", "$Failed", ",",
+          " ", "fs"}], "]"}]}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"FluxFnR", "[", 
+     RowBox[{
+     "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+      " ", "sr_"}], "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"fs", " ", "=", " ", 
+        RowBox[{"BaseInterps", "[", 
+         RowBox[{
+         "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",", 
+          " ", "sr"}], "]"}]}], "}"}], ",", "\n", "  ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"fs", " ", "===", " ", "$Failed"}], ",", " ", "$Failed", ",", 
+        " ", 
+        RowBox[{"Function", "[", 
+         RowBox[{"r", ",", " ", 
+          RowBox[{"Total", "[", 
+           RowBox[{"Through", "[", 
+            RowBox[{"fs", "[", "r", "]"}], "]"}], "]"}]}], "]"}]}], "]"}]}], 
+     "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"FluxDomainR", "[", 
+    RowBox[{
+    "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+     " ", "sr_"}], "]"}], " ", ":=", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"fs", " ", "=", " ", 
+       RowBox[{"BaseInterps", "[", 
+        RowBox[{
+        "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",", 
+         " ", "sr"}], "]"}]}], "}"}], ",", "\n", "  ", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"fs", " ", "===", " ", "$Failed"}], ",", " ", "$Failed", ",", 
+       " ", 
+       RowBox[{"CommonDomain", "[", "fs", "]"}]}], "]"}]}], "]"}]}], 
+  ";"}]}], "Code",
+ CellLabel->"In[28]:=",ExpressionUUID->"7b9e4abf-382a-4065-94cc-6788eeee2df8"],
+
+Cell["\<\
+Resampling on a common abscissa. This is what makes sums and ratios possible: \
+the infinity and horizon grids are Chebyshev nodes over slightly different \
+radial ranges, so they are not aligned point by point.\
+\>", "Text",ExpressionUUID->"a049ab8d-01a2-4474-84e8-e38c03508e72"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"SampleFlux", "[", 
+    RowBox[{
+    "quantity_", ",", " ", "part_", ",", " ", "orbit_", ",", " ", "e_", ",", 
+     " ", "sr_", ",", " ", 
+     RowBox[{"abscissa_", " ", ":", " ", "\"\<x\>\""}], ",", " ", 
+     RowBox[{"n_", " ", ":", " ", "300"}]}], "]"}], " ", ":=", "\n", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"d", ",", " ", "rs", ",", " ", "rr"}], "}"}], ",", "\n", "  ", 
+     RowBox[{
+      RowBox[{"d", " ", "=", " ", 
+       RowBox[{"FluxDomainR", "[", 
+        RowBox[{
+        "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",", 
+         " ", "sr"}], "]"}]}], ";", "\n", "  ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"d", " ", "===", " ", "$Failed"}], ",", " ", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+      RowBox[{"rr", " ", "=", " ", 
+       RowBox[{"Subdivide", "[", 
+        RowBox[{
+         RowBox[{"d", "[", 
+          RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+         RowBox[{"d", "[", 
+          RowBox[{"[", "2", "]"}], "]"}], ",", " ", "n"}], "]"}]}], ";", "\n",
+       "  ", 
+      RowBox[{"Module", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"f", " ", "=", " ", 
+          RowBox[{"FluxFnR", "[", 
+           RowBox[{
+           "quantity", ",", " ", "part", ",", " ", "orbit", ",", " ", "e", ",",
+             " ", "sr"}], "]"}]}], "}"}], ",", "\n", "   ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"abscissa", " ", "===", " ", "\"\<r\>\""}], ",", "\n", 
+          "    ", 
+          RowBox[{"Transpose", "[", 
+           RowBox[{"{", 
+            RowBox[{"rr", ",", " ", 
+             RowBox[{"f", " ", "/@", " ", "rr"}]}], "}"}], "]"}], ",", "\n", 
+          "    ", 
+          RowBox[{"Transpose", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"rToTortoise", " ", "/@", " ", "rr"}], ",", " ", 
+             RowBox[{"f", " ", "/@", " ", "rr"}]}], "}"}], "]"}]}], "]"}]}], 
+       "]"}]}]}], "\n", " ", "]"}]}], ";"}]], "Code",
+ CellLabel->"In[31]:=",ExpressionUUID->"df80051d-5e8b-4f1c-8237-c55494242093"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Labels", "Section",ExpressionUUID->"6bf31cf0-f23b-4906-8c68-b50bd155f7ad"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"FluxSymbol", "[", 
+    RowBox[{"quantity_", ",", "part_"}], "]"}], ":=", 
+   RowBox[{"StringJoin", "[", 
+    RowBox[{
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"quantity", "===", "\"\<energy\>\""}], 
+       ",", "\"\<\\\\dot{ \\\\mathcal{E} }\>\"", 
+       ",", "\"\<\\\\dot{ \\\\mathcal{L}}\>\""}], "]"}], ",", "\n", 
+     RowBox[{"Switch", "[", 
+      RowBox[{
+      "part", ",", "\"\<In\>\"", ",", "\"\<^{\\\\infty}\>\"", 
+       ",", "\"\<Up\>\"", ",", "\"\<^{\\\\mathcal{H}}\>\"", 
+       ",", "\"\<Total\>\"", ",", "\"\<^{\\\\rm tot}\>\"", ",", "_", 
+       ",", "\"\<\>\""}], "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"AbscissaLabel", "[", 
+    RowBox[{"\"\<x\>\"", ",", "_"}], "]"}], ":=", "\"\<x_p/M\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"AbscissaLabel", "[", 
+    RowBox[{"\"\<r\>\"", ",", "_"}], "]"}], ":=", "\"\<r_p/M\>\""}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"CaseLegend", "[", 
+    RowBox[{"e_", ",", "sr_"}], "]"}], ":=", 
+   RowBox[{"\"\<e_\\\\star=\>\"", "<>", 
+    RowBox[{"ToString", "[", 
+     RowBox[{"N", "[", "e", "]"}], "]"}], "<>", "\"\<,\\\\; s_r=\>\"", "<>", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{"sr", ">", "0"}], ",", "\"\<+1\>\"", ",", "\"\<-1\>\""}], 
+     "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"EccLegend", "[", "e_", "]"}], ":=", 
+   RowBox[{"\"\<e_\\\\star=\>\"", "<>", 
+    RowBox[{"ToString", "[", 
+     RowBox[{"N", "[", "e", "]"}], "]"}]}]}], ";"}]}], "Code",
+ CellChangeTimes->{4.006185862032381*^9},
+ CellLabel->"In[32]:=",ExpressionUUID->"4698cf72-4582-47eb-842c-f489ce294a01"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Plotting the rates", "Section",ExpressionUUID->"7481e5f9-44fe-4f5c-9c5e-7e17e095c4e3"],
+
+Cell["\<\
+A case is a pair {e, sr}. Passing several cases overlays them, which is how \
+one eccentricity is compared across its two radial branches, or several \
+eccentricities on one branch.\
+\>", "Text",ExpressionUUID->"50584b00-4047-48f7-80e0-064b91abc629"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"FluxPlot", "[", 
+    RowBox[{"quantity_", ",", "part_", ",", "orbit_", ",", "cases_", ",", 
+     RowBox[{"abscissa_", ":", "\"\<x\>\""}], ",", "opts___"}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"sets", ",", "legs", ",", "keep"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"sets", "=", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"SampleFlux", "[", 
+          RowBox[{"quantity", ",", "part", ",", "orbit", ",", 
+           RowBox[{"#", "[", 
+            RowBox[{"[", "1", "]"}], "]"}], ",", 
+           RowBox[{"#", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], ",", "abscissa"}], "]"}], "&"}], "/@",
+         "cases"}]}], ";", "\n", 
+      RowBox[{"keep", "=", 
+       RowBox[{"Flatten", "[", 
+        RowBox[{"Position", "[", 
+         RowBox[{"sets", ",", 
+          RowBox[{"Except", "[", "$Failed", "]"}], ",", 
+          RowBox[{"{", "1", "}"}], ",", 
+          RowBox[{"Heads", "->", "False"}]}], "]"}], "]"}]}], ";", "\n", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"keep", "===", 
+         RowBox[{"{", "}"}]}], ",", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          RowBox[{
+           
+           RowBox[{"\"\<no data for \>\"", "<>", "orbit", "<>", "\"\< / \>\"",
+             "<>", "part", "<>", "\"\< / \>\"", "<>", "quantity"}], ",", 
+           "Red"}], "]"}], "]"}]}], "]"}], ";", "\n", 
+      RowBox[{"legs", "=", 
+       RowBox[{"CaseLegend", "@@@", 
+        RowBox[{"cases", "[", 
+         RowBox[{"[", "keep", "]"}], "]"}]}]}], ";", "\n", "\n", 
+      RowBox[{"PubListPlot", "[", 
+       RowBox[{
+        RowBox[{"Abs", "[", 
+         RowBox[{"sets", "[", 
+          RowBox[{"[", "keep", "]"}], "]"}], "]"}], ",", "opts", ",", "\n", 
+        RowBox[{"\"\<XLabel\>\"", "->", 
+         RowBox[{"AbscissaLabel", "[", 
+          RowBox[{"abscissa", ",", "part"}], "]"}]}], ",", "\n", 
+        RowBox[{"\"\<YLabel\>\"", "->", 
+         RowBox[{"FluxSymbol", "[", 
+          RowBox[{"quantity", ",", "part"}], "]"}]}], ",", "\n", 
+        RowBox[{"\"\<Legend\>\"", "->", "legs"}], ",", 
+        RowBox[{"\"\<Joined\>\"", "->", "True"}], ",", "\n", 
+        RowBox[{"\"\<PlotMarkers\>\"", "->", "None"}], ",", "\n", 
+        RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+        RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+        RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+        RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+        RowBox[{"\"\<GridLines\>\"", "->", "Automatic"}], ",", "\n", 
+        RowBox[{"\"\<GridLinesStyle\>\"", "->", 
+         RowBox[{"Directive", "[", 
+          RowBox[{
+           RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", "Dashed"}], "]"}]}], 
+        ",", "\n", 
+        RowBox[{"\"\<ColorScheme\>\"", "->", "\"\<Inferno\>\""}], ",", "\n", 
+        RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+        RowBox[{"AspectRatio", "->", 
+         RowBox[{"2", "/", "3"}]}], ",", "\n", 
+        RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}]}], "]"}]}]}], 
+    "]"}]}], ";"}]], "Code",
+ CellChangeTimes->{{4.006185869260597*^9, 4.006185914094837*^9}},
+ CellLabel->"In[37]:=",ExpressionUUID->"7f1db7c7-ba85-4984-9704-49adc94f81a0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Balance integrand in Mino time", "Section",ExpressionUUID->"35a2cba6-0a90-4f1f-b996-f1e0ec2cb923"],
+
+Cell["\<\
+Delta_#(0+) is the integral over w of Omega_star Ldot^B - Edot^B, summed over \
+the boundaries B = infinity and horizon. With w = t_G(r_p(lambda), s_r), dw = \
+E_G r_p^3/(r_p - 2) dlambda, so the integral runs over the Mino time lambda \
+along the homoclinic orbit, with lambda = 0 at apoapsis: lambda < 0 is the \
+outgoing branch (s_r = +1) and lambda > 0 the ingoing branch (s_r = -1). The \
+integrand vanishes in the two whirls, where Edot = Omega_star Ldot, so the \
+integral converges.\
+\>", "Text",
+ CellChangeTimes->{{4.006185929576105*^9, 
+  4.006185942948104*^9}},ExpressionUUID->"fe780210-08af-44d4-af49-\
+96bcd3e38bff"],
+
+Cell["\<\
+Sign convention: the flux tables hold the radiated rates F_E and F_L, which \
+are positive. The particle loses them, so the integrand built below, \
+(dt/dlambda) (Omega_star F_L - F_E), is the particle's dE/dlambda - \
+Omega_star dL/dlambda, which is the axis label of Fig. 17.\
+\>", "Text",ExpressionUUID->"093a861c-3920-4774-8eb9-79b32d74500d"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"rp\[Lambda]", "[", 
+    RowBox[{"orbit_", ",", "e_"}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"rs", "=", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"6", "+", 
+           RowBox[{"2", "e"}]}], ")"}], "/", 
+         RowBox[{"(", 
+          RowBox[{"1", "+", "e"}], ")"}]}]}], ",", 
+       RowBox[{"ps", "=", 
+        RowBox[{"6", "+", 
+         RowBox[{"2", "e"}]}]}], ",", "\[CapitalGamma]s"}], "}"}], ",", "\n", 
+     
+     RowBox[{
+      RowBox[{"\[CapitalGamma]s", "=", 
+       RowBox[{"Sqrt", "[", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"rs", "-", "3"}], ")"}], "/", 
+         RowBox[{"(", 
+          RowBox[{"rs", 
+           RowBox[{"(", 
+            RowBox[{"6", "-", "rs"}], ")"}]}], ")"}]}], "]"}]}], ";", "\n", 
+      RowBox[{"Switch", "[", 
+       RowBox[{"orbit", ",", "\"\<homoclinic\>\"", ",", "\n", 
+        RowBox[{"Function", "[", 
+         RowBox[{"\[Lambda]", ",", 
+          RowBox[{"rs", "-", 
+           RowBox[{"rs", "/", 
+            RowBox[{"(", 
+             RowBox[{"1", "-", 
+              RowBox[{
+               RowBox[{"ps", "/", 
+                RowBox[{"(", 
+                 RowBox[{"4", "rs", "e"}], ")"}]}], 
+               RowBox[{"(", 
+                RowBox[{"1", "+", 
+                 RowBox[{"Cosh", "[", 
+                  RowBox[{"\[Lambda]", "/", "\[CapitalGamma]s"}], "]"}]}], 
+                ")"}]}]}], ")"}]}]}]}], "]"}], ",", "\n", "\"\<plunge\>\"", ",",
+         "\n", 
+        RowBox[{"Function", "[", 
+         RowBox[{"\[Lambda]", ",", 
+          RowBox[{"rs", "-", 
+           RowBox[{"rs", "/", 
+            RowBox[{"(", 
+             RowBox[{"1", "-", 
+              RowBox[{
+               RowBox[{"ps", "/", 
+                RowBox[{"(", 
+                 RowBox[{"4", "rs", "e"}], ")"}]}], 
+               RowBox[{"(", 
+                RowBox[{"1", "-", 
+                 RowBox[{"Cosh", "[", 
+                  RowBox[{"\[Lambda]", "/", "\[CapitalGamma]s"}], "]"}]}], 
+                ")"}]}]}], ")"}]}]}]}], "]"}], ",", "_", ",", "$Failed"}], 
+       "]"}]}]}], "]"}]}], ";"}]], "Code",
+ CellChangeTimes->{{4.006185951972653*^9, 4.006185961986394*^9}},
+ CellLabel->"In[38]:=",ExpressionUUID->"02e89d0c-491c-4474-a0d6-c05a59c22581"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"\[Lambda]ofR", "[", 
+   RowBox[{"orbit_", ",", "e_", ",", "sr_"}], "]"}], ":=", 
+  RowBox[{"Module", "[", 
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{"d\[Lambda]", ",", "\[Lambda]val", ",", "rval", ",", 
+      RowBox[{"\[Lambda]a", "=", "0"}]}], "}"}], ",", "\[IndentingNewLine]", 
+    RowBox[{
+     RowBox[{"d\[Lambda]", "=", 
+      RowBox[{"1", "/", "50"}]}], ";", "\n", 
+     RowBox[{"If", "[", 
+      RowBox[{
+       RowBox[{"orbit", "==", "\"\<homoclinic\>\""}], ",", "\n", 
+       RowBox[{"\[Lambda]val", "=", " ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"sr", "==", "1"}], ",", " ", 
+          RowBox[{"Range", "[", 
+           RowBox[{
+            RowBox[{"-", "50"}], ",", "0", ",", "d\[Lambda]"}], "]"}], ",", 
+          RowBox[{"Range", "[", 
+           RowBox[{"0", ",", "50", ",", "d\[Lambda]"}], "]"}]}], " ", "]"}]}],
+        ",", "\n", 
+       RowBox[{"\[Lambda]val", "=", 
+        RowBox[{"Range", "[", 
+         RowBox[{
+          RowBox[{"-", "50"}], ",", "0", ",", "d\[Lambda]"}], "]"}]}]}], "\n",
+       "]"}], ";", "\n", 
+     RowBox[{"rval", "=", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"rp\[Lambda]", "[", 
+          RowBox[{"orbit", ",", "e"}], "]"}], "[", "\[Lambda]", "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"\[Lambda]", ",", "\[Lambda]val"}], "}"}]}], "]"}]}], ";", 
+     "\[IndentingNewLine]", "\n", 
+     RowBox[{"Return", "[", 
+      RowBox[{"Interpolation", "[", 
+       RowBox[{"Transpose", "[", 
+        RowBox[{"{", 
+         RowBox[{"rval", ",", "\[Lambda]val"}], "}"}], "]"}], "]"}], 
+      "]"}]}]}], "\[IndentingNewLine]", "]"}]}]], "Code",
+ CellLabel->"In[39]:=",ExpressionUUID->"a6e9ab0b-dc80-4a15-9209-e35a63f6b18d"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"FIntegrand\[Lambda]", "[", 
+     RowBox[{"part_", ",", " ", "orbit_", ",", " ", "e_"}], "]"}], " ", ":=", 
+    "\n", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"fep", ",", "fem", ",", " ", "flp", ",", "flm", ",", " ", 
+        RowBox[{"rs", " ", "=", " ", 
+         RowBox[{"rsOf", "[", "e", "]"}]}], ",", " ", 
+        RowBox[{"om", " ", "=", " ", 
+         RowBox[{"N", "@", 
+          RowBox[{"OmegaStar", "[", "e", "]"}]}]}], ",", " ", "r\[Lambda]", ",",
+         " ", "\[Lambda]a", ",", " ", "Es", ",", "dtd\[Lambda]"}], "}"}], ",",
+       "\n", "  ", 
+      RowBox[{
+       RowBox[{"fep", " ", "=", " ", 
+        RowBox[{"FluxFnR", "[", 
+         RowBox[{"\"\<energy\>\"", ",", " ", "part", ",", " ", "orbit", ",", 
+          " ", "e", ",", " ", "1"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"flp", " ", "=", " ", 
+        RowBox[{"FluxFnR", "[", 
+         RowBox[{"\"\<momentum\>\"", ",", " ", "part", ",", " ", "orbit", ",",
+           " ", "e", ",", " ", "1"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"fem", " ", "=", " ", 
+        RowBox[{"FluxFnR", "[", 
+         RowBox[{"\"\<energy\>\"", ",", " ", "part", ",", " ", "orbit", ",", 
+          " ", "e", ",", " ", 
+          RowBox[{"-", "1"}]}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"flm", " ", "=", " ", 
+        RowBox[{"FluxFnR", "[", 
+         RowBox[{"\"\<momentum\>\"", ",", " ", "part", ",", " ", "orbit", ",",
+           " ", "e", ",", " ", 
+          RowBox[{"-", "1"}]}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"fep", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+          RowBox[{"flp", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+          RowBox[{"fem", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+          RowBox[{"flm", " ", "===", " ", "$Failed"}]}], " ", ",", " ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+       "\n", "  ", 
+       RowBox[{"r\[Lambda]", "=", 
+        RowBox[{"rp\[Lambda]", "[", 
+         RowBox[{"orbit", ",", "e"}], "]"}]}], ";", "\n", "  ", 
+       RowBox[{"\[Lambda]a", "=", "0"}], ";", "\n", "  ", 
+       RowBox[{"Es", "=", 
+        SqrtBox[
+         FractionBox[
+          RowBox[{
+           RowBox[{
+            RowBox[{"-", "4"}], " ", 
+            SuperscriptBox["e", "2"]}], "+", 
+           SuperscriptBox[
+            RowBox[{"(", 
+             RowBox[{"4", "+", 
+              RowBox[{"2", " ", "e"}]}], ")"}], "2"]}], 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"6", "+", 
+             RowBox[{"2", " ", "e"}]}], ")"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"3", "+", 
+             RowBox[{"2", " ", "e"}], "-", 
+             SuperscriptBox["e", "2"]}], ")"}]}]]]}], ";", "\n", "  ", 
+       RowBox[{"dtd\[Lambda]", "=", 
+        RowBox[{"Function", "[", 
+         RowBox[{"\[Lambda]", ",", 
+          FractionBox[
+           RowBox[{"Es", " ", 
+            RowBox[{
+             RowBox[{"r\[Lambda]", "[", "\[Lambda]", "]"}], "^", "3"}]}], 
+           RowBox[{
+            RowBox[{"r\[Lambda]", "[", "\[Lambda]", "]"}], "-", "2"}]]}], 
+         "]"}]}], ";", " ", 
+       RowBox[{"(*", "jacobian", "*)"}], "\n", "  ", "\n", "  ", 
+       RowBox[{"Function", "[", 
+        RowBox[{"\[Lambda]", ",", "  ", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"\[Lambda]", "<=", "0"}], ",", 
+           RowBox[{
+            RowBox[{"dtd\[Lambda]", "[", "\[Lambda]", "]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{"-", 
+               RowBox[{"fep", "[", 
+                RowBox[{"r\[Lambda]", "[", "\[Lambda]", "]"}], "]"}]}], " ", "+",
+               " ", 
+              RowBox[{"om", " ", 
+               RowBox[{"flp", "[", 
+                RowBox[{"r\[Lambda]", "[", "\[Lambda]", "]"}], "]"}]}]}], 
+             ")"}]}], ",", 
+           RowBox[{
+            RowBox[{"dtd\[Lambda]", "[", "\[Lambda]", "]"}], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{"-", 
+               RowBox[{"fem", "[", 
+                RowBox[{"r\[Lambda]", "[", "\[Lambda]", "]"}], "]"}]}], " ", "+",
+               " ", 
+              RowBox[{"om", " ", 
+               RowBox[{"flm", "[", 
+                RowBox[{"r\[Lambda]", "[", "\[Lambda]", "]"}], "]"}]}]}], 
+             ")"}]}]}], " ", "]"}]}], " ", "]"}]}]}], "\n", " ", "]"}]}], 
+   ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"FDomain\[Lambda]", "[", 
+    RowBox[{"part_", ",", " ", "orbit_", ",", " ", "e_"}], "]"}], " ", ":=", 
+   "\n", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"bep", " ", "=", " ", 
+        RowBox[{"BaseInterps", "[", 
+         RowBox[{"\"\<energy\>\"", ",", " ", "part", ",", " ", "orbit", ",", 
+          " ", "e", ",", " ", "1"}], "]"}]}], ",", "\n", "         ", 
+       RowBox[{"blp", " ", "=", " ", 
+        RowBox[{"BaseInterps", "[", 
+         RowBox[{"\"\<momentum\>\"", ",", " ", "part", ",", " ", "orbit", ",",
+           " ", "e", ",", " ", "1"}], "]"}]}], ",", "\n", "         ", 
+       RowBox[{"bem", " ", "=", " ", 
+        RowBox[{"BaseInterps", "[", 
+         RowBox[{"\"\<energy\>\"", ",", " ", "part", ",", " ", "orbit", ",", 
+          " ", "e", ",", " ", 
+          RowBox[{"-", "1"}]}], "]"}]}], ",", "\n", "         ", 
+       RowBox[{"blm", " ", "=", " ", 
+        RowBox[{"BaseInterps", "[", 
+         RowBox[{"\"\<momentum\>\"", ",", " ", "part", ",", " ", "orbit", ",",
+           " ", "e", ",", " ", 
+          RowBox[{"-", "1"}]}], "]"}]}], ",", "\n", "         ", "domainRp", ",",
+        "domainRm"}], "}"}], ",", "\n", "         ", "\n", "  ", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"bep", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+         RowBox[{"blp", " ", "===", " ", "$Failed"}], " ", "||", 
+         RowBox[{"bem", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+         RowBox[{"blm", " ", "===", " ", "$Failed"}]}], ",", " ", "$Failed", ",",
+         " ", "\n", "  ", 
+        RowBox[{
+         RowBox[{"domainRp", "=", 
+          RowBox[{"CommonDomain", "[", 
+           RowBox[{"Join", "[", 
+            RowBox[{"bep", ",", " ", "blp"}], "]"}], "]"}]}], ";", "\n", "  ", 
+         RowBox[{"domainRm", "=", 
+          RowBox[{"CommonDomain", "[", 
+           RowBox[{"Join", "[", 
+            RowBox[{"bem", ",", " ", "blm"}], "]"}], "]"}]}]}]}], "\n", "  ", 
+       "]"}], ";", "\n", "  ", 
+      RowBox[{"Return", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"\[Lambda]ofR", "[", 
+           RowBox[{"orbit", ",", "e", ",", "1"}], "]"}], "[", 
+          RowBox[{"domainRp", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], "]"}], ",", "\n", "  ", 
+         RowBox[{
+          RowBox[{"\[Lambda]ofR", "[", 
+           RowBox[{"orbit", ",", "e", ",", 
+            RowBox[{"-", "1"}]}], "]"}], "[", 
+          RowBox[{"domainRm", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], "]"}]}], "}"}], "]"}]}]}], "\n", 
+    "  ", "\n", "  ", "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[40]:=",ExpressionUUID->"95556787-f887-4f4b-80eb-8705a13e7d88"],
+
+Cell["\<\
+IntegrandSamples gives n samples {lambda, integrand} over the common range of \
+lambda of the four tables (energy and angular momentum on both branches).\
+\>", "Text",ExpressionUUID->"3579d54c-1e1d-4011-a219-13dbbc3ddfe4"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"IntegrandSamples", "[", 
+    RowBox[{"part_", ",", " ", "orbit_", ",", " ", "e_", ",", " ", 
+     RowBox[{"n_", " ", ":", " ", "300"}]}], "]"}], " ", ":=", "\n", " ", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"g", " ", "=", " ", 
+        RowBox[{"FIntegrand\[Lambda]", "[", 
+         RowBox[{"part", ",", " ", "orbit", ",", " ", "e"}], "]"}]}], ",", 
+       " ", 
+       RowBox[{"d", " ", "=", " ", 
+        RowBox[{"FDomain\[Lambda]", "[", 
+         RowBox[{"part", ",", " ", "orbit", ",", " ", "e"}], "]"}]}], ",", 
+       " ", "rr"}], "}"}], ",", "\n", "  ", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"g", " ", "===", " ", "$Failed"}], ",", " ", 
+        RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "  ", 
+      RowBox[{"rr", " ", "=", " ", 
+       RowBox[{"Rest", "[", 
+        RowBox[{"Subdivide", "[", 
+         RowBox[{
+          RowBox[{"d", "[", 
+           RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+          RowBox[{"d", "[", 
+           RowBox[{"[", "2", "]"}], "]"}], ",", " ", "n"}], "]"}], "]"}]}], ";",
+       "\n", "  ", 
+      RowBox[{"Transpose", "[", 
+       RowBox[{"{", 
+        RowBox[{"rr", ",", " ", 
+         RowBox[{"g", " ", "/@", " ", "rr"}]}], "}"}], "]"}]}]}], "\n", " ", 
+    "]"}]}], ";"}]], "Code",
+ CellLabel->"In[42]:=",ExpressionUUID->"5514def7-d145-437d-b841-a85630f19e11"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Figures and tables of Papers I and II", "Section",ExpressionUUID->"1075c67d-aaa1-4c36-9d1d-6eafd4657efd"],
+
+Cell[CellGroupData[{
+
+Cell["Paper II, Figure 16: rates at infinity and at the horizon", "Subsection",ExpressionUUID->"e864a8ed-3f96-4409-a720-19e4214ed92e"],
+
+Cell["\<\
+Fig16Panel draws one panel of Fig. 16: the rates on the outgoing branch (s_r \
+= +1) for e_star = 0.1, ..., 0.9 against x_p on log-log axes, each curve \
+ending at the apoapsis of its orbit, with an inset that enlarges the whirl \
+region 4.4 < x_p < 8 (dashed box). Energy on the left, angular momentum on \
+the right; infinity on top, horizon at the bottom.\
+\>", "Text",ExpressionUUID->"d86f33d7-f85d-4900-b678-763d8efe62a5"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fig16Cases", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"e", ",", "1"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"e", ",", 
+       RowBox[{"1", "/", "10"}], ",", 
+       RowBox[{"9", "/", "10"}], ",", 
+       RowBox[{"1", "/", "10"}]}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Fig16Panel", "[", 
+    RowBox[{"quantity_", ",", "part_", ",", 
+     RowBox[{"{", 
+      RowBox[{"ymin_", ",", "ymax_"}], "}"}]}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"xmin", "=", "4.4"}], ",", 
+       RowBox[{"xmax", "=", "8"}], ",", "colors", ",", "zoom", ",", "main", ",",
+        "legend"}], "}"}], ",", "\n", 
+     RowBox[{
+      RowBox[{"colors", "=", 
+       RowBox[{"inferno", "/@", 
+        RowBox[{"Rescale", "[", 
+         RowBox[{"Range", "[", 
+          RowBox[{"Length", "[", "fig16Cases", "]"}], "]"}], "]"}]}]}], ";", 
+      "\n", "\n", 
+      RowBox[{"zoom", "=", 
+       RowBox[{"FluxPlot", "[", 
+        RowBox[{
+        "quantity", ",", "part", ",", "\"\<homoclinic\>\"", ",", "fig16Cases",
+          ",", "\n", "\"\<x\>\"", ",", 
+         RowBox[{"\"\<Scale\>\"", "->", "\"\<LogLog\>\""}], ",", "\n", 
+         RowBox[{"\"\<Legend\>\"", "->", "None"}], ",", "\n", 
+         RowBox[{"\"\<TickFontSize\>\"", "->", "12"}], ",", "\n", 
+         RowBox[{"\"\<FontSize\>\"", "->", "12"}], ",", "\n", 
+         RowBox[{"\"\<ImageWidth\>\"", "->", "220"}], ",", "\n", 
+         RowBox[{"AspectRatio", "->", 
+          RowBox[{"1", "/", "GoldenRatio"}]}], ",", "\n", 
+         RowBox[{"\"\<XLabel\>\"", "->", "None"}], ",", "\n", 
+         RowBox[{"\"\<YLabel\>\"", "->", "None"}], ",", "\n", 
+         RowBox[{"PlotStyle", "->", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Directive", "[", 
+              RowBox[{"#", ",", 
+               RowBox[{"AbsoluteThickness", "[", "0.98", "]"}]}], "]"}], 
+             "&"}], "/@", "colors"}], ")"}]}], ",", "\n", 
+         RowBox[{"PlotRange", "->", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"xmin", ",", "xmax"}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"ymin", ",", "ymax"}], "}"}]}], "}"}]}]}], "]"}]}], ";", 
+      "\n", "\n", 
+      RowBox[{"main", "=", 
+       RowBox[{"FluxPlot", "[", 
+        RowBox[{
+        "quantity", ",", "part", ",", "\"\<homoclinic\>\"", ",", "fig16Cases",
+          ",", "\"\<x\>\"", ",", "\n", 
+         RowBox[{"\"\<Scale\>\"", "->", "\"\<LogLog\>\""}], ",", 
+         RowBox[{"\"\<Legend\>\"", "->", "None"}], ",", "\n", 
+         RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+         RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+         RowBox[{"PlotRangePadding", "->", 
+          RowBox[{"{", 
+           RowBox[{"None", ",", 
+            RowBox[{"Scaled", "[", "0.03", "]"}]}], "}"}]}]}], "]"}]}], ";", 
+      "\n", 
+      RowBox[{"legend", "=", 
+       RowBox[{"LineLegend", "[", 
+        RowBox[{"colors", ",", 
+         RowBox[{"MaTeX", "[", 
+          RowBox[{
+           RowBox[{"EccLegend", "/@", 
+            RowBox[{"fig16Cases", "[", 
+             RowBox[{"[", 
+              RowBox[{"All", ",", "1"}], "]"}], "]"}]}], ",", 
+           RowBox[{"FontSize", "->", "22"}]}], "]"}], ",", "\n", 
+         RowBox[{"LegendLayout", "->", 
+          RowBox[{"{", 
+           RowBox[{"\"\<Column\>\"", ",", "3"}], "}"}]}]}], "]"}]}], ";", 
+      "\n", "\n", 
+      RowBox[{"Legended", "[", 
+       RowBox[{
+        RowBox[{"Show", "[", 
+         RowBox[{"main", ",", 
+          RowBox[{"Graphics", "[", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"EdgeForm", "[", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"GrayLevel", "[", "0.4", "]"}], ",", "Dashed"}], 
+                 "}"}], "]"}], ",", 
+               RowBox[{"FaceForm", "[", "None", "]"}], ",", "\n", 
+               RowBox[{"Rectangle", "[", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Log", "[", "xmin", "]"}], ",", 
+                   RowBox[{"Log", "[", "ymin", "]"}]}], "}"}], ",", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"Log", "[", "xmax", "]"}], ",", 
+                   RowBox[{"Log", "[", "ymax", "]"}]}], "}"}]}], "]"}]}], 
+              "}"}], ",", "\n", 
+             RowBox[{"Inset", "[", 
+              RowBox[{"zoom", ",", 
+               RowBox[{"Scaled", "[", 
+                RowBox[{"{", 
+                 RowBox[{"0.75", ",", "0.738"}], "}"}], "]"}], ",", "Center", 
+               ",", 
+               RowBox[{"Scaled", "[", 
+                RowBox[{"{", 
+                 RowBox[{"0.4", ",", "0.4"}], "}"}], "]"}]}], "]"}]}], "}"}], 
+           "]"}]}], "]"}], ",", 
+        RowBox[{"Placed", "[", 
+         RowBox[{"legend", ",", 
+          RowBox[{"{", 
+           RowBox[{"0.35", ",", "0.2"}], "}"}]}], "]"}]}], "]"}]}]}], "]"}]}],
+   ";"}]}], "Code",
+ CellChangeTimes->{{4.00618600621239*^9, 4.006186061535729*^9}},
+ CellLabel->"In[43]:=",ExpressionUUID->"245dbcd0-d612-45d3-90e3-16df1ab23c0f"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fig16EIn", "=", 
+   RowBox[{"Fig16Panel", "[", 
+    RowBox[{"\"\<energy\>\"", ",", "\"\<In\>\"", ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"5", 
+        RowBox[{"10", "^", 
+         RowBox[{"-", "4"}]}]}], ",", "0.0115"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Export", "[", 
+   RowBox[{
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "$PubFigureDirectory", 
+       ",", "\"\<flux_energy_infinity_homoclinic_e01_09_loglog_inset.pdf\>\""}\
+], "}"}], "]"}], ",", "fig16EIn"}], "]"}], ";"}], "\n", "fig16EIn"}], "Code",
+ CellLabel->"In[45]:=",ExpressionUUID->"601994dd-c0cf-47bb-ae56-fa0eda390b99"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fig16LIn", "=", 
+   RowBox[{"Fig16Panel", "[", 
+    RowBox[{"\"\<momentum\>\"", ",", "\"\<In\>\"", ",", 
+     RowBox[{"{", 
+      RowBox[{"0.01", ",", "0.1"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Export", "[", 
+   RowBox[{
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "$PubFigureDirectory", 
+       ",", "\"\<flux_momentum_infinity_homoclinic_e01_09_loglog_inset.pdf\>\"\
+"}], "}"}], "]"}], ",", "fig16LIn"}], "]"}], ";"}], "\n", "fig16LIn"}], "Code",\
+
+ CellLabel->"In[48]:=",ExpressionUUID->"2655a20d-e07d-4d57-bdf7-42ddd022a7c4"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fig16EUp", "=", 
+   RowBox[{"Fig16Panel", "[", 
+    RowBox[{"\"\<energy\>\"", ",", "\"\<Up\>\"", ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"10", "^", 
+        RowBox[{"-", "6"}]}], ",", 
+       RowBox[{"4", 
+        RowBox[{"10", "^", 
+         RowBox[{"-", "4"}]}]}]}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Export", "[", 
+   RowBox[{
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "$PubFigureDirectory", 
+       ",", "\"\<flux_energy_horizon_homoclinic_e01_09_loglog_inset.pdf\>\""}]\
+, "}"}], "]"}], ",", "fig16EUp"}], "]"}], ";"}], "\n", "fig16EUp"}], "Code",
+ CellLabel->"In[51]:=",ExpressionUUID->"55820e7d-8bb2-42cf-a4a8-68a1546afb97"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fig16LUp", "=", 
+   RowBox[{"Fig16Panel", "[", 
+    RowBox[{"\"\<momentum\>\"", ",", "\"\<Up\>\"", ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"10", "^", 
+        RowBox[{"-", "5"}]}], ",", 
+       RowBox[{"4", 
+        RowBox[{"10", "^", 
+         RowBox[{"-", "3"}]}]}]}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Export", "[", 
+   RowBox[{
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "$PubFigureDirectory", 
+       ",", "\"\<flux_momentum_horizon_homoclinic_e01_09_loglog_inset.pdf\>\""}\
+], "}"}], "]"}], ",", "fig16LUp"}], "]"}], ";"}], "\n", "fig16LUp"}], "Code",
+ CellLabel->"In[54]:=",ExpressionUUID->"19c94856-d2b0-43b2-8884-d2f79e68b0e9"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Paper II, Figure 17: balance integrand", "Subsection",ExpressionUUID->"70592132-b555-42a6-9c2e-f6e6a2214fa0"],
+
+Cell["\<\
+Integrand of Paper II, summed over infinity and horizon, against lambda_p \
+(apoapsis at lambda_p = 0), for e_star = 0.1, ..., 0.9.\
+\>", "Text",
+ CellChangeTimes->{{4.006186089674124*^9, 
+  4.006186090516954*^9}},ExpressionUUID->"f64150b2-c5b2-4a00-9d46-\
+c5c98a94c8ae"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"eval", "=", 
+    RowBox[{"Range", "[", 
+     RowBox[{
+      RowBox[{"1", "/", "10"}], ",", 
+      RowBox[{"9", "/", "10"}], ",", 
+      RowBox[{"1", "/", "10"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"plots", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"PubListPlot", "[", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"IntegrandSamples", "[", 
+          RowBox[{"\"\<Total\>\"", ",", "\"\<homoclinic\>\"", ",", "e"}], 
+          "]"}], "}"}], ",", "\n", 
+        RowBox[{"\"\<Scale\>\"", "->", "\"\<Linear\>\""}], ",", "\n", 
+        RowBox[{"\"\<XLabel\>\"", 
+         "->", "\"\<( \\\\lambda_p  - \\\\lambda_{\\\\rm ap} )\\\\, M\>\""}], 
+        ",", "\n", 
+        RowBox[{"\"\<YLabel\>\"", 
+         "->", "\"\<dE/d \\\\lambda-\\\\Omega_\\\\star dL/d \\\\lambda\>\""}],
+         ",", "\n", 
+        RowBox[{"\"\<Joined\>\"", "->", "True"}], ",", 
+        RowBox[{"\"\<PlotMarkers\>\"", "->", "None"}], ",", 
+        RowBox[{"\"\<Colors\>\"", "->", 
+         RowBox[{"inferno", "[", 
+          RowBox[{"1", "-", "e"}], "]"}]}], ",", "\n", 
+        RowBox[{"\"\<Preset\>\"", "->", "\"\<Double\>\""}], ",", "\n", 
+        RowBox[{"\"\<FontSize\>\"", "->", "22"}], ",", "\n", 
+        RowBox[{"\"\<TickFontSize\>\"", "->", "22"}], ",", "\n", 
+        RowBox[{"\"\<ImageWidth\>\"", "->", "600"}], ",", "\n", 
+        RowBox[{"\"\<LegendFontSize\>\"", "->", "22"}], ",", "\n", 
+        RowBox[{"\"\<LegendMarkerSize\>\"", "->", "20"}], ",", "\n", 
+        RowBox[{"AspectRatio", "->", 
+         RowBox[{"2", "/", "3"}]}], ",", "\n", 
+        RowBox[{"\"\<GridLines\>\"", "->", "Automatic"}], ",", "\n", 
+        RowBox[{"\"\<GridLinesStyle\>\"", "->", 
+         RowBox[{"Directive", "[", 
+          RowBox[{
+           RowBox[{"GrayLevel", "[", "0.85", "]"}], ",", "Dashed"}], 
+          "]"}]}]}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"e", ",", "eval"}], "}"}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"legend", "=", 
+   RowBox[{"LineLegend", "[", 
+    RowBox[{
+     RowBox[{"inferno", "/@", 
+      RowBox[{"(", 
+       RowBox[{"1", "-", "eval"}], ")"}]}], ",", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Row", "[", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"MaTeX", "[", 
+           RowBox[{"\"\<e_\\\\star = \>\"", ",", 
+            RowBox[{"FontSize", "->", "22"}]}], "]"}], ",", "#"}], "}"}], 
+        "]"}], "&"}], "/@", 
+      RowBox[{"MaTeX", "[", 
+       RowBox[{
+        RowBox[{"N", "[", "eval", "]"}], ",", 
+        RowBox[{"FontSize", "->", "22"}]}], "]"}]}], ",", 
+     RowBox[{"LegendLayout", "->", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Column\>\"", ",", "2"}], "}"}]}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fig17", "=", 
+   RowBox[{"Legended", "[", 
+    RowBox[{
+     RowBox[{"Show", "[", 
+      RowBox[{"plots", ",", 
+       RowBox[{"PlotRange", "->", "All"}]}], "]"}], ",", 
+     RowBox[{"Placed", "[", 
+      RowBox[{"legend", ",", 
+       RowBox[{"{", 
+        RowBox[{"0.77", ",", "0.55"}], "}"}]}], "]"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Export", "[", 
+   RowBox[{
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "$PubFigureDirectory", ",", "\"\<integrand_Delta_Star_All_e.pdf\>\""}], 
+      "}"}], "]"}], ",", "fig17"}], "]"}], ";"}], "\n", "fig17"}], "Code",
+ CellChangeTimes->{{4.006186095988884*^9, 4.006186124303129*^9}, {
+  4.006232700685869*^9, 4.006232713789598*^9}},
+ CellLabel->"In[57]:=",ExpressionUUID->"8f4621fd-c289-484e-adb2-fd7f37b41b5d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Paper II, Table III and Paper I, Figure 11: Delta_#(0+) and v_#\
+\>", "Subsection",ExpressionUUID->"acc0f768-daf9-4e44-868a-99c899693ede"],
+
+Cell["\<\
+Delta_#(0+) is the integral of the Fig. 17 integrand over the whole \
+homoclinic excursion, and v_# = -Sqrt[2 E_G r_star^4 epsilon Delta_#(0+)] the \
+transition velocity. trajs holds the composite trajectories of \
+EccentricMergerRingdown for e_star = 0.1, ..., 0.9 at psi_r_star = \
+Sqrt[epsilon] with epsilon = 10^-100, i.e. in the limit psi_r_star -> 0+: \
+their entries DeltaSharp (integrated from the flux tables of Fluxes/) and \
+TransitionVelocity (v_#/Sqrt[epsilon]) give the two columns of Table III and \
+the two panels of Paper I, Fig. 11, while DeltaDirect repeats the integral on \
+the samples of Fig. 17 as a check.\
+\>", "Text",
+ CellChangeTimes->{{4.006186141608218*^9, 
+  4.0061861466022787`*^9}},ExpressionUUID->"2033088e-f7f2-42b4-9b82-\
+c433b0198057"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"evals", "=", 
+   RowBox[{"Range", "[", 
+    RowBox[{
+     RowBox[{"1", "/", "10"}], ",", 
+     RowBox[{"9", "/", "10"}], ",", 
+     RowBox[{"1", "/", "10"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"DeltaDirect", "=", 
+   RowBox[{"Table", "[", "\n", 
+    RowBox[{
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"integrand", "=", 
+          RowBox[{"Interpolation", "[", 
+           RowBox[{"IntegrandSamples", "[", 
+            RowBox[{"\"\<Total\>\"", ",", "\"\<homoclinic\>\"", ",", "e"}], 
+            "]"}], "]"}]}], ",", "dom"}], "}"}], ",", "\n", 
+       RowBox[{
+        RowBox[{"dom", "=", 
+         RowBox[{"First", "[", 
+          RowBox[{"integrand", "[", "\"\<Domain\>\"", "]"}], "]"}]}], ";", 
+        RowBox[{"NIntegrate", "[", 
+         RowBox[{
+          RowBox[{"integrand", "[", "\[Lambda]", "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"\[Lambda]", ",", 
+            RowBox[{"dom", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", 
+            RowBox[{"dom", "[", 
+             RowBox[{"[", "2", "]"}], "]"}]}], "}"}]}], "]"}]}]}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"e", ",", "evals"}], "}"}]}], "]"}]}], ";"}]}], "Code",
+ CellChangeTimes->{{4.006186170614616*^9, 4.006186173237005*^9}},
+ CellLabel->"In[65]:=",ExpressionUUID->"7788e99a-2e98-4a6f-8090-67374513c4db"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"eps", "=", 
+   RowBox[{"1", "/", 
+    RowBox[{"10", "^", "100"}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"psirs", "=", 
+   RowBox[{"Sqrt", "[", "eps", "]"}]}], ";"}]}], "Code",
+ CellLabel->"In[67]:=",ExpressionUUID->"f5cc6b31-79e4-4ade-b0db-0631ed3b18ee"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"trajs", "=", 
+   RowBox[{"Quiet", "[", 
+    RowBox[{
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"MergerTrajectory", "[", 
+        RowBox[{"e", ",", "psirs", ",", "eps"}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"e", ",", "evals"}], "}"}]}], "]"}], ",", 
+     RowBox[{"NIntegrate", "::", "slwcon"}]}], "]"}]}], ";"}]], "Code",
+ CellLabel->"In[69]:=",ExpressionUUID->"51164f17-f8d9-4077-9f01-113be1834114"],
+
+Cell[BoxData[
+ RowBox[{"TableForm", "[", 
+  RowBox[{
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"N", "[", 
+        RowBox[{"evals", "[", 
+         RowBox[{"[", "i", "]"}], "]"}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"trajs", "[", 
+         RowBox[{"[", "i", "]"}], "]"}], "[", "\"\<DeltaSharp\>\"", "]"}], ",", 
+       RowBox[{"DeltaDirect", "[", 
+        RowBox[{"[", "i", "]"}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"trajs", "[", 
+         RowBox[{"[", "i", "]"}], "]"}], "[", "\"\<TransitionVelocity\>\"", 
+        "]"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"i", ",", 
+       RowBox[{"Length", "[", "evals", "]"}]}], "}"}]}], "]"}], ",", "\n", 
+   RowBox[{"TableHeadings", "->", 
+    RowBox[{"{", 
+     RowBox[{"None", ",", 
+      RowBox[{"{", 
+       RowBox[{"\"\<e_star\>\"", ",", "\"\<Delta_#(0+)\>\"", 
+        ",", "\"\<Delta_#(0+), direct\>\"", 
+        ",", "\"\<v_#/Sqrt[epsilon]\>\""}], "}"}]}], "}"}]}]}], "]"}]], "Code",\
+
+ CellChangeTimes->{4.0061861875969267`*^9},
+ CellLabel->"In[70]:=",ExpressionUUID->"9cb36f2f-87f4-4a8d-b105-7d2b5637ea51"],
+
+Cell["\<\
+Paper I, Fig. 11: Delta_#(0+) (top panel) and -v_#/Sqrt[epsilon] (bottom \
+panel) against e_star, exported as Delta_vs_e_two_panels.pdf.\
+\>", "Text",ExpressionUUID->"68def03e-b527-4f98-b52a-5107b68ba235"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"vtab", " ", "=", " ", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"evals", "[", 
+        RowBox[{"[", "i", "]"}], "]"}], ",", " ", 
+       RowBox[{"-", 
+        RowBox[{
+         RowBox[{"trajs", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], "[", "\"\<TransitionVelocity\>\"", 
+         "]"}]}]}], "}"}], ",", " ", 
+     RowBox[{"{", 
+      RowBox[{"i", ",", " ", "1", ",", " ", "9"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"dtab", " ", "=", " ", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"evals", "[", 
+         RowBox[{"[", "i", "]"}], "]"}], ",", " ", 
+        RowBox[{
+         RowBox[{"trajs", "[", 
+          RowBox[{"[", "i", "]"}], "]"}], "[", "\"\<DeltaSharp\>\"", "]"}]}], 
+       "}"}], ",", " ", 
+      RowBox[{"{", 
+       RowBox[{"i", ",", " ", "1", ",", " ", "9"}], "}"}]}], "]"}]}], ";"}], 
+  "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"Figure", " ", 
+     RowBox[{"size", ":", " ", 
+      RowBox[{
+      "explicit", " ", "font", " ", "sizes", " ", "are", " ", "not", " ", 
+       "rescaled", " ", "by", " ", "PubPlots"}]}]}], ",", " ", 
+    RowBox[{
+    "so", " ", "set", " ", "them", " ", "for", " ", "this", " ", "width"}]}], 
+   " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"W", " ", "=", " ", "800"}], ";"}], " "}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"left", " ", "=", " ", "100"}], ";"}], " "}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"right", " ", "=", " ", "25"}], ";"}], " "}], "\n", 
+ RowBox[{
+  RowBox[{"fsLab", " ", "=", " ", "24"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"panelStyle", " ", "=", " ", 
+    RowBox[{"Sequence", "[", 
+     RowBox[{
+      RowBox[{"\"\<Preset\>\"", " ", "->", " ", "\"\<Double\>\""}], ",", " ", 
+      
+      RowBox[{"\"\<ImageWidth\>\"", " ", "->", " ", "W"}], ",", " ", 
+      RowBox[{"\"\<FontSize\>\"", " ", "->", " ", "fsLab"}], ",", "\n", "   ", 
+      RowBox[{"\"\<TickFontSize\>\"", " ", "->", " ", "22"}], ",", " ", 
+      RowBox[{"\"\<TeXTicks\>\"", " ", "->", " ", "True"}], ",", " ", 
+      RowBox[{"\"\<GridLines\>\"", " ", "->", " ", "Automatic"}]}], "]"}]}], 
+   ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"If", " ", "Delta", " ", "is", " ", "very", " ", "small"}], ",", 
+    " ", 
+    RowBox[{"plot", " ", 
+     RowBox[{"10", "^", "k"}], " ", "Delta", " ", "so", " ", "the", " ", 
+     "tick", " ", "labels", " ", "stay", " ", "short", " ", 
+     RowBox[{"(", 
+      RowBox[{"no", " ", "1.2", " ", "x", " ", 
+       RowBox[{"10", "^", 
+        RowBox[{"-", "4"}]}], " ", "labels"}], ")"}]}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"kD", " ", "=", " ", 
+   RowBox[{"Floor", "[", 
+    RowBox[{"Log10", "[", 
+     RowBox[{"Max", "[", 
+      RowBox[{"Abs", "[", 
+       RowBox[{"dtab", "[", 
+        RowBox[{"[", 
+         RowBox[{"All", ",", " ", "2"}], "]"}], "]"}], "]"}], "]"}], "]"}], 
+    "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"{", 
+     RowBox[{"dplot", ",", " ", "dlab"}], "}"}], " ", "=", " ", 
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{"kD", " ", "<=", " ", 
+       RowBox[{"-", "2"}]}], ",", "\n", "   ", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+            RowBox[{
+             RowBox[{"#", "[", 
+              RowBox[{"[", "2", "]"}], "]"}], " ", 
+             RowBox[{"10.", "^", 
+              RowBox[{"-", "kD"}]}]}]}], "}"}], " ", "&"}], " ", "/@", " ", 
+         "dtab"}], ",", " ", 
+        RowBox[{"\"\<10^{\>\"", " ", "<>", " ", 
+         RowBox[{"ToString", "[", 
+          RowBox[{"-", "kD"}], "]"}], " ", "<>", 
+         " ", "\"\<}\\\\,\\\\Delta_\\\\#(0^+)\>\""}]}], "}"}], ",", "\n", 
+      "   ", 
+      RowBox[{"{", 
+       RowBox[{"dtab", ",", " ", "\"\<\\\\Delta_\\\\#(0^+)\>\""}], "}"}]}], 
+     "]"}]}], ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"One", " ", "panel"}], ";", " ", 
+    RowBox[{
+    "the", " ", "y", " ", "label", " ", "is", " ", "added", " ", "later", " ",
+      "so", " ", "that", " ", "both", " ", "labels", " ", "line", " ", 
+     "up"}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"panel", "[", 
+     RowBox[{"data_", ",", " ", "color_", ",", " ", "xlab_"}], "]"}], " ", ":=",
+     " ", 
+    RowBox[{"PubListPlot", "[", 
+     RowBox[{"data", ",", "\n", "   ", 
+      RowBox[{"\"\<XLabel\>\"", " ", "->", " ", "xlab"}], ",", " ", 
+      RowBox[{"\"\<YLabel\>\"", " ", "->", " ", "None"}], ",", "\n", "   ", 
+      RowBox[{"\"\<Joined\>\"", " ", "->", " ", "True"}], ",", " ", 
+      RowBox[{"\"\<PlotMarkers\>\"", " ", "->", " ", "Automatic"}], ",", "\n",
+       "   ", 
+      RowBox[{"\"\<Colors\>\"", " ", "->", " ", 
+       RowBox[{"{", "color", "}"}]}], ",", " ", 
+      RowBox[{"\"\<Legend\>\"", " ", "->", " ", "None"}], ",", "\n", "   ", 
+      RowBox[{"\"\<AspectRatio\>\"", " ", "->", " ", "0.42"}], ",", " ", 
+      "panelStyle"}], "]"}]}], ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"Top", " ", 
+     RowBox[{"panel", ":", " ", 
+      RowBox[{"keep", " ", "the", " ", "bottom", " ", "ticks"}]}]}], ",", " ", 
+    RowBox[{"blank", " ", "their", " ", "labels", " ", 
+     RowBox[{"(", 
+      RowBox[{"TeXTicks", " ", "gives", " ", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", " ", "label", ",", " ", "length"}], "}"}], " ", 
+       "lists"}], ")"}]}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"hideXTickLabels", "[", "g_", "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"ft", " ", "=", " ", 
+        RowBox[{"FrameTicks", " ", "/.", " ", 
+         RowBox[{"Options", "[", 
+          RowBox[{"g", ",", " ", "FrameTicks"}], "]"}]}]}], "}"}], ",", "\n", 
+      "   ", 
+      RowBox[{"Show", "[", 
+       RowBox[{"g", ",", " ", 
+        RowBox[{"FrameTicks", " ", "->", " ", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"ft", "[", 
+            RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"#", "[", 
+                  RowBox[{"[", "1", "]"}], "]"}], ",", " ", "\"\<\>\"", ",", 
+                 " ", 
+                 RowBox[{"Sequence", " ", "@@", " ", 
+                  RowBox[{"Drop", "[", 
+                   RowBox[{"#", ",", " ", "2"}], "]"}]}]}], "}"}], " ", "&"}],
+               " ", "/@", " ", 
+              RowBox[{"ft", "[", 
+               RowBox[{"[", 
+                RowBox[{"2", ",", " ", "1"}], "]"}], "]"}]}], ",", " ", 
+             RowBox[{"ft", "[", 
+              RowBox[{"[", 
+               RowBox[{"2", ",", " ", "2"}], "]"}], "]"}]}], "}"}]}], 
+          "}"}]}]}], "]"}]}], "]"}]}], ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"Same", " ", "width", " ", "and", " ", "same", " ", 
+     RowBox[{"left", "/", "right"}], " ", "padding", " ", "in", " ", "both", " ",
+      "panels"}], ",", " ", 
+    RowBox[{
+     RowBox[{"so", " ", "the", " ", "frames", " ", "are", " ", "aligned"}], ";",
+      "\n", "   ", 
+     RowBox[{
+     "the", " ", "y", " ", "label", " ", "sits", " ", "at", " ", "a", " ", 
+      "fixed", " ", "distance", " ", "from", " ", "the", " ", "image", " ", 
+      "edge"}]}], ",", " ", 
+    RowBox[{
+    "whatever", " ", "the", " ", "tick", " ", "label", " ", "width"}]}], " ", 
+   "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"finish", "[", 
+     RowBox[{
+     "g_", ",", " ", "ylab_", ",", " ", "padBottom_", ",", " ", "padTop_"}], 
+     "]"}], " ", ":=", " ", 
+    RowBox[{"Show", "[", 
+     RowBox[{"g", ",", "\n", "   ", 
+      RowBox[{"ImageSize", " ", "->", " ", "W"}], ",", " ", 
+      RowBox[{"ImagePadding", " ", "->", " ", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"left", ",", " ", "right"}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"padBottom", ",", " ", "padTop"}], "}"}]}], "}"}]}], ",", 
+      "\n", "   ", 
+      RowBox[{"PlotRangeClipping", " ", "->", " ", "False"}], ",", "\n", 
+      "   ", 
+      RowBox[{"Epilog", " ", "->", " ", 
+       RowBox[{"Inset", "[", 
+        RowBox[{
+         RowBox[{"Rotate", "[", 
+          RowBox[{
+           RowBox[{"MaTeX", "[", 
+            RowBox[{"ylab", ",", " ", 
+             RowBox[{"FontSize", " ", "->", " ", "fsLab"}]}], "]"}], ",", " ", 
+           RowBox[{"90", " ", "Degree"}]}], "]"}], ",", "\n", "     ", 
+         RowBox[{"Offset", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", 
+              RowBox[{"(", 
+               RowBox[{"left", " ", "-", " ", "30"}], ")"}]}], ",", " ", 
+             "0"}], "}"}], ",", " ", 
+           RowBox[{"Scaled", "[", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", " ", "0.5"}], "}"}], "]"}]}], "]"}]}], 
+        "]"}]}]}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"top", " ", "=", " ", 
+   RowBox[{"finish", "[", 
+    RowBox[{
+     RowBox[{"hideXTickLabels", "[", 
+      RowBox[{"panel", "[", 
+       RowBox[{"dplot", ",", " ", "DarkRed", ",", " ", "None"}], "]"}], "]"}],
+      ",", " ", "dlab", ",", " ", "4", ",", " ", "12"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"bottom", " ", "=", " ", 
+    RowBox[{"finish", "[", 
+     RowBox[{
+      RowBox[{"panel", "[", 
+       RowBox[{"vtab", ",", " ", 
+        RowBox[{"RGBColor", "[", 
+         RowBox[{"0.1", ",", " ", "0.2", ",", " ", "0.6"}], "]"}], ",", 
+        " ", "\"\<e_\\\\star\>\""}], "]"}], ",", 
+      " ", "\"\<-v_\\\\#/\\\\sqrt{\\\\varepsilon}\>\"", ",", " ", "85", ",", 
+      " ", "4"}], "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"figDe", " ", "=", " ", 
+    RowBox[{"Column", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"top", ",", " ", "bottom"}], "}"}], ",", " ", 
+      RowBox[{"Spacings", " ", "->", " ", "0"}], ",", " ", 
+      RowBox[{"Alignment", " ", "->", " ", "Left"}]}], "]"}]}], ";"}], 
+  "\n"}], "\n", 
+ RowBox[{
+  RowBox[{"Export", "[", 
+   RowBox[{
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "$PubFigureDirectory", ",", " ", "\"\<Delta_vs_e_two_panels.pdf\>\""}], 
+      "}"}], "]"}], ",", " ", "figDe"}], "]"}], ";"}], "\n", "figDe"}], "Code",\
+
+ CellLabel->"In[71]:=",ExpressionUUID->"25ea1ff6-d5bd-484b-a7b2-773732ac2c06"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Paper II, Sec. VI B: comparison with the circular-orbit fluxes of \
+https://arxiv.org/abs/1207.5167\
+\>", "Subsection",ExpressionUUID->"0a5f7094-909f-4707-9785-fce84570dcf7"],
+
+Cell[CellGroupData[{
+
+Cell["Data of https://arxiv.org/abs/1207.5167", "Subsubsection",ExpressionUUID->"6fd1f146-3bfe-471f-aaeb-753b275dcc41"],
+
+Cell["\<\
+fluxData: total energy flux dE/dtau of a particle on the unstable circular \
+orbit of radius r, as pairs {r, dE/dtau}; absorptionData: percentage of this \
+flux absorbed by the horizon. Both are taken from \
+https://arxiv.org/abs/1207.5167.\
+\>", "Text",ExpressionUUID->"16533c44-3b69-4d10-981e-f1c63b462af2"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"fluxData", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"3.02", ",", "83."}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.03", ",", "39.9"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.04", ",", "23.62"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.05", ",", "15.64"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.10", ",", "4.232549"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.15", ",", "1.9223864"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.20", ",", "1.081977467"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.30", ",", "0.467163243"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.40", ",", "0.25012891219"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.50", ",", "0.1510176014"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.60", ",", "0.09864553444"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.70", ",", "0.06818392468"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.80", ",", "0.0491937318"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.90", ",", "0.03670796106"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.00", ",", "0.02814331203"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.10", ",", "0.02206146488"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.20", ",", "0.01761664969"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.30", ",", "0.01428856144"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.40", ",", "0.01174466751"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.50", ",", "0.00976536837"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.60", ",", "0.00820146283"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.70", ",", "0.00694902541"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.80", ",", "0.00593406093"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.90", ",", "0.00510284885"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.00", ",", "0.00441570494"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.10", ",", "0.00384285426"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.20", ",", "0.00336164181"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.50", ",", "0.00231155387"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.75", ",", "0.001736306"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"6.00", ",", "0.00132984067"}], "}"}]}], "}"}]}], ";"}]], "Code",\
+
+ CellLabel->"In[88]:=",ExpressionUUID->"7e2aba37-bfe2-4806-83a9-7b0725e228e6"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"absorptionData", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"3.02", ",", "37.7"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.03", ",", "36.3"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.04", ",", "35.1"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.05", ",", "34.1"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.10", ",", "30.0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.15", ",", "26.9"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.20", ",", "24.2"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.30", ",", "19.9"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.40", ",", "16.3"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.50", ",", "13.4"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.60", ",", "11.0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.70", ",", "9.09"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.80", ",", "7.50"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"3.90", ",", "6.20"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.00", ",", "5.15"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.10", ",", "4.30"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.20", ",", "3.61"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.30", ",", "3.04"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.40", ",", "2.57"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.50", ",", "2.19"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.60", ",", "1.88"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.70", ",", "1.61"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.80", ",", "1.39"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"4.90", ",", "1.21"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.00", ",", "1.05"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.10", ",", "0.922"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.20", ",", "0.810"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.50", ",", "0.562"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"5.75", ",", "0.424"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"6.00", ",", "0.326"}], "}"}]}], "}"}]}], ";"}]], "Code",
+ CellLabel->"In[89]:=",ExpressionUUID->"a8bfa676-8cf6-4f6d-892a-8bbf93b0143d"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fluxHorizon", "=", 
+   RowBox[{"MapThread", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"#1", "[", 
+         RowBox[{"[", "1", "]"}], "]"}], ",", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"#2", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], "/", "100"}], ")"}], 
+         RowBox[{"#1", "[", 
+          RowBox[{"[", "2", "]"}], "]"}]}]}], "}"}], "&"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"fluxData", ",", "absorptionData"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fluxInfinity", "=", 
+   RowBox[{"MapThread", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"#1", "[", 
+         RowBox[{"[", "1", "]"}], "]"}], ",", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"1", "-", 
+           RowBox[{
+            RowBox[{"#2", "[", 
+             RowBox[{"[", "2", "]"}], "]"}], "/", "100"}]}], ")"}], 
+         RowBox[{"#1", "[", 
+          RowBox[{"[", "2", "]"}], "]"}]}]}], "}"}], "&"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"fluxData", ",", "absorptionData"}], "}"}]}], "]"}]}], 
+  ";"}]}], "Code",
+ CellLabel->"In[90]:=",ExpressionUUID->"0947937f-514c-4d2c-bad7-19891d1900e2"],
+
+Cell["\<\
+These are rates per unit proper time. Dividing by u^t = E/f(r) of the \
+circular orbit (U below) gives rates per unit coordinate time, as in the flux \
+tables.\
+\>", "Text",ExpressionUUID->"4ea4b42d-919b-43d8-8bbb-987c740f16ff"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"f", "[", "r_", "]"}], ":=", 
+   RowBox[{"1", "-", 
+    RowBox[{"2", "/", "r"}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"EE", "[", "rS_", "]"}], ":=", 
+   FractionBox[
+    RowBox[{
+     RowBox[{"-", "2"}], "+", "rS"}], 
+    SqrtBox[
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"-", "3"}], "+", "rS"}], ")"}], " ", "rS"}]]]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"U", "[", "rS_", "]"}], ":=", 
+   FractionBox[
+    RowBox[{"EE", "[", "rS", "]"}], 
+    RowBox[{"f", "[", "rS", "]"}]]}], ";"}]}], "Code",
+ CellLabel->"In[92]:=",ExpressionUUID->"2c669109-677c-4447-a7ba-967626303897"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"horizon", "=", 
+   RowBox[{"Interpolation", "[", "fluxHorizon", "]"}]}], ";"}]], "Code",
+ CellLabel->"In[95]:=",ExpressionUUID->"64abb014-5350-48b4-8916-1d9c6e53109e"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"infty", "=", 
+   RowBox[{"Interpolation", "[", "fluxInfinity", "]"}]}], ";"}]], "Code",
+ CellLabel->"In[96]:=",ExpressionUUID->"d269f762-3abf-4d44-a81f-a6a53a947a45"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Relative differences at r_p = r_star", "Subsubsection",ExpressionUUID->"932867ab-87b3-4537-a7ae-d4d853463b33"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"evals", "=", 
+   RowBox[{"Range", "[", 
+    RowBox[{
+     RowBox[{"1", "/", "10"}], ",", 
+     RowBox[{"7", "/", "10"}], ",", 
+     RowBox[{"1", "/", "10"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"TotalFluxEAtLSO", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"SampleFlux", "[", 
+        RowBox[{"\"\<energy\>\"", ",", " ", "\"\<Total\>\"", ",", 
+         " ", "\"\<homoclinic\>\"", ",", " ", "e", ",", " ", "1", ",", 
+         " ", "\"\<r\>\""}], "]"}], "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"e", ",", "evals"}], "}"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"InFluxEAtLSO", "=", 
+    RowBox[{"Table", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"SampleFlux", "[", 
+        RowBox[{"\"\<energy\>\"", ",", " ", "\"\<In\>\"", ",", 
+         " ", "\"\<homoclinic\>\"", ",", " ", "e", ",", " ", "1", ",", 
+         " ", "\"\<r\>\""}], "]"}], "[", 
+       RowBox[{"[", "1", "]"}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"e", ",", "evals"}], "}"}]}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"UpFluxEAtLSO", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"SampleFlux", "[", 
+       RowBox[{"\"\<energy\>\"", ",", " ", "\"\<Up\>\"", ",", 
+        " ", "\"\<homoclinic\>\"", ",", " ", "e", ",", " ", "1", ",", 
+        " ", "\"\<r\>\""}], "]"}], "[", 
+      RowBox[{"[", "1", "]"}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"e", ",", "evals"}], "}"}]}], "]"}]}], 
+  ";"}], "\[IndentingNewLine]"}], "Code",
+ CellLabel->"In[97]:=",ExpressionUUID->"3208e47b-e462-4b6e-95b1-3748a9442b43"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"FromPaperUp", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       FractionBox[
+        RowBox[{"6", "+", 
+         RowBox[{"2", "es"}]}], 
+        RowBox[{"1", "+", "es"}]], ",", 
+       FractionBox[
+        RowBox[{"horizon", "[", 
+         FractionBox[
+          RowBox[{"6", "+", 
+           RowBox[{"2", "es"}]}], 
+          RowBox[{"1", "+", "es"}]], "]"}], 
+        RowBox[{"U", "[", 
+         FractionBox[
+          RowBox[{"6", "+", 
+           RowBox[{"2", "es"}]}], 
+          RowBox[{"1", "+", "es"}]], "]"}]]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"es", ",", "evals"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"FromPaperIn", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       FractionBox[
+        RowBox[{"6", "+", 
+         RowBox[{"2", "es"}]}], 
+        RowBox[{"1", "+", "es"}]], ",", 
+       FractionBox[
+        RowBox[{"infty", "[", 
+         FractionBox[
+          RowBox[{"6", "+", 
+           RowBox[{"2", "es"}]}], 
+          RowBox[{"1", "+", "es"}]], "]"}], 
+        RowBox[{"U", "[", 
+         FractionBox[
+          RowBox[{"6", "+", 
+           RowBox[{"2", "es"}]}], 
+          RowBox[{"1", "+", "es"}]], "]"}]]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"es", ",", "evals"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"FromPapertotal", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       FractionBox[
+        RowBox[{"6", "+", 
+         RowBox[{"2", "es"}]}], 
+        RowBox[{"1", "+", "es"}]], ",", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"horizon", "[", 
+          FractionBox[
+           RowBox[{"6", "+", 
+            RowBox[{"2", "es"}]}], 
+           RowBox[{"1", "+", "es"}]], "]"}], "+", 
+         RowBox[{"infty", "[", 
+          FractionBox[
+           RowBox[{"6", "+", 
+            RowBox[{"2", "es"}]}], 
+           RowBox[{"1", "+", "es"}]], "]"}]}], 
+        RowBox[{"U", "[", 
+         FractionBox[
+          RowBox[{"6", "+", 
+           RowBox[{"2", "es"}]}], 
+          RowBox[{"1", "+", "es"}]], "]"}]]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"es", ",", "evals"}], "}"}]}], "]"}]}], ";"}]}], "Code",
+ CellLabel->
+  "In[101]:=",ExpressionUUID->"3a9d2436-6412-4ee9-9ba9-28e409e4eeb5"],
+
+Cell["\<\
+Relative differences, in percent, between the rates of the tables at r_p = \
+r_star (outgoing branch, lowest node) and the circular-orbit fluxes of \
+https://arxiv.org/abs/1207.5167 at the same radius; maximum, then mean, over \
+e_star = 0.1, ..., 0.7: at infinity, at the horizon, and for the total. Paper \
+II quotes differences below 0.09% at infinity and 0.7% at the horizon.\
+\>", "Text",ExpressionUUID->"6b21cf8c-63e2-4750-bb1b-bda297b01373"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"100", " ", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     FractionBox[
+      RowBox[{"FromPaperIn", "-", "InFluxEAtLSO"}], "FromPaperIn"], "]"}], "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "//", "Max"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"100", " ", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     FractionBox[
+      RowBox[{"FromPaperIn", "-", "InFluxEAtLSO"}], "FromPaperIn"], "]"}], "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "//", "Mean"}]}], "Code",
+ CellLabel->
+  "In[104]:=",ExpressionUUID->"f7ed0c94-8c02-4d0b-b125-37396fb5beb6"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"100", " ", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     FractionBox[
+      RowBox[{"FromPaperUp", "-", "UpFluxEAtLSO"}], "FromPaperUp"], "]"}], "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "//", "Max"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"100", " ", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     FractionBox[
+      RowBox[{"FromPaperUp", "-", "UpFluxEAtLSO"}], "FromPaperUp"], "]"}], "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "//", "Mean"}]}], "Code",
+ CellLabel->
+  "In[106]:=",ExpressionUUID->"785d4426-0c9f-44b1-a9ad-a2d79d0b1e86"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"100", " ", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     FractionBox[
+      RowBox[{"FromPapertotal", "-", "TotalFluxEAtLSO"}], "FromPapertotal"], 
+     "]"}], "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "//", "Max"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"100", " ", 
+   RowBox[{
+    RowBox[{"Abs", "[", 
+     FractionBox[
+      RowBox[{"FromPapertotal", "-", "TotalFluxEAtLSO"}], "FromPapertotal"], 
+     "]"}], "[", 
+    RowBox[{"[", 
+     RowBox[{"All", ",", "2"}], "]"}], "]"}]}], "//", "Mean"}]}], "Code",
+ CellLabel->
+  "In[108]:=",ExpressionUUID->"2f3987f2-9ade-4a95-a472-43bbf8f1dde7"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+Evaluator->"Local",
+WindowSize->{1440, 777},
+WindowMargins->{{0, Automatic}, {Automatic, 0}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"2fbeb2a8-6543-4028-bd7a-0694eabbdd8d"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 109, 1, 29, "Input",ExpressionUUID->"2fcb8bcb-9504-4d82-9d2d-fe5c6305e12f"],
+Cell[CellGroupData[{
+Cell[688, 25, 179, 3, 157, "Title",ExpressionUUID->"587dfac7-0c25-4c47-b84a-9ee4ab10fc6e"],
+Cell[870, 30, 775, 11, 99, "Text",ExpressionUUID->"f932121c-7ede-45fa-8745-4932bd7f4ca5"],
+Cell[CellGroupData[{
+Cell[1670, 45, 79, 0, 66, "Section",ExpressionUUID->"ef56efe8-36b9-491e-8eaf-0aa1226b75d7"],
+Cell[1752, 47, 439, 11, 107, "Code",ExpressionUUID->"d323301d-9f3c-45f2-a905-0477e7353fc3"],
+Cell[2194, 60, 164, 3, 33, "Text",ExpressionUUID->"8142c5b4-6125-4112-9c08-3f993d8bb975"],
+Cell[2361, 65, 2236, 56, 51, "Code",ExpressionUUID->"b83ace3c-d9af-48b2-bf09-ed4ba953dc6b"],
+Cell[4600, 123, 365, 11, 51, "Code",ExpressionUUID->"9a88229c-2596-4ad0-ab10-9a1b31ccc7bd"],
+Cell[4968, 136, 352, 6, 55, "Text",ExpressionUUID->"e85fcd5a-4d36-4bdd-a748-eeea850a8fd3"],
+Cell[5323, 144, 1843, 48, 183, "Code",ExpressionUUID->"559dde18-6fc2-4d74-bb49-08cd9a1b7e85"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[7203, 197, 84, 0, 66, "Section",ExpressionUUID->"a76b0504-ff30-4b13-bfa3-b17eff9e2b98"],
+Cell[7290, 199, 409, 6, 55, "Text",ExpressionUUID->"e512d26e-e6c9-439a-ba4f-5330eda1439f"],
+Cell[7702, 207, 2136, 57, 220, "Code",ExpressionUUID->"bc26a1bd-074e-49f8-b2a9-27435e7e1907"],
+Cell[9841, 266, 3235, 88, 239, "Code",ExpressionUUID->"f90dcf53-3976-41f8-8065-690971627630"],
+Cell[CellGroupData[{
+Cell[13101, 358, 92, 0, 53, "Subsection",ExpressionUUID->"4eea25f1-54df-42a5-8c6e-03d9b349ae0b"],
+Cell[13196, 360, 3963, 90, 296, "Code",ExpressionUUID->"0fda4654-6052-46cf-b1f5-4bd8c2b752ee"],
+Cell[17162, 452, 140, 2, 29, "Input",ExpressionUUID->"414d0e2a-1cde-4612-b74f-88052766e2af"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[17351, 460, 82, 0, 70, "Section",ExpressionUUID->"012e24ad-85dd-46c4-9643-1900ce573b6d"],
+Cell[17436, 462, 484, 9, 55, "Text",ExpressionUUID->"6776760d-4dca-4dcb-a497-1b485ebd76e4"],
+Cell[17923, 473, 1518, 48, 126, "Code",ExpressionUUID->"d6b7366b-2f01-4711-9e53-4776889f07d6"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19478, 526, 88, 0, 66, "Section",ExpressionUUID->"ae184194-55f9-4182-85f2-cb8a77d952e1"],
+Cell[19569, 528, 378, 5, 55, "Text",ExpressionUUID->"38e64a58-0f08-4806-aef0-1a2205302abe"],
+Cell[19950, 535, 2109, 60, 126, "Code",ExpressionUUID->"9dcb69b7-fc42-42a1-98c4-80799dfc77be"],
+Cell[22062, 597, 2569, 73, 220, "Code",ExpressionUUID->"a94e1743-9d6e-4be2-bead-2a4a89ad604b"],
+Cell[24634, 672, 192, 3, 33, "Text",ExpressionUUID->"6f986d3f-4970-4c5d-87c9-42c9ba53961c"],
+Cell[24829, 677, 3056, 82, 258, "Code",ExpressionUUID->"7b9e4abf-382a-4065-94cc-6788eeee2df8"],
+Cell[27888, 761, 290, 4, 33, "Text",ExpressionUUID->"a049ab8d-01a2-4474-84e8-e38c03508e72"],
+Cell[28181, 767, 2163, 54, 220, "Code",ExpressionUUID->"df80051d-5e8b-4f1c-8237-c55494242093"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[30381, 826, 80, 0, 66, "Section",ExpressionUUID->"6bf31cf0-f23b-4906-8c68-b50bd155f7ad"],
+Cell[30464, 828, 1664, 44, 145, "Code",ExpressionUUID->"4698cf72-4582-47eb-842c-f489ce294a01"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[32165, 877, 92, 0, 66, "Section",ExpressionUUID->"7481e5f9-44fe-4f5c-9c5e-7e17e095c4e3"],
+Cell[32260, 879, 260, 4, 33, "Text",ExpressionUUID->"50584b00-4047-48f7-80e0-064b91abc629"],
+Cell[32523, 885, 3293, 74, 409, "Code",ExpressionUUID->"7f1db7c7-ba85-4984-9704-49adc94f81a0"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[35853, 964, 104, 0, 66, "Section",ExpressionUUID->"35a2cba6-0a90-4f1f-b996-f1e0ec2cb923"],
+Cell[35960, 966, 640, 11, 77, "Text",ExpressionUUID->"fe780210-08af-44d4-af49-96bcd3e38bff"],
+Cell[36603, 979, 356, 5, 55, "Text",ExpressionUUID->"093a861c-3920-4774-8eb9-79b32d74500d"],
+Cell[36962, 986, 2339, 65, 145, "Code",ExpressionUUID->"02e89d0c-491c-4474-a0d6-c05a59c22581"],
+Cell[39304, 1053, 1770, 45, 220, "Code",ExpressionUUID->"a6e9ab0b-dc80-4a15-9209-e35a63f6b18d"],
+Cell[41077, 1100, 7253, 172, 688, "Code",ExpressionUUID->"95556787-f887-4f4b-80eb-8705a13e7d88"],
+Cell[48333, 1274, 232, 3, 33, "Text",ExpressionUUID->"3579d54c-1e1d-4011-a219-13dbbc3ddfe4"],
+Cell[48568, 1279, 1455, 37, 145, "Code",ExpressionUUID->"5514def7-d145-437d-b841-a85630f19e11"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[50060, 1321, 111, 0, 66, "Section",ExpressionUUID->"1075c67d-aaa1-4c36-9d1d-6eafd4657efd"],
+Cell[CellGroupData[{
+Cell[50196, 1325, 134, 0, 53, "Subsection",ExpressionUUID->"e864a8ed-3f96-4409-a720-19e4214ed92e"],
+Cell[50333, 1327, 437, 6, 55, "Text",ExpressionUUID->"d86f33d7-f85d-4900-b678-763d8efe62a5"],
+Cell[50773, 1335, 5288, 132, 541, "Code",ExpressionUUID->"245dbcd0-d612-45d3-90e3-16df1ab23c0f"],
+Cell[56064, 1469, 686, 19, 88, "Code",ExpressionUUID->"601994dd-c0cf-47bb-ae56-fa0eda390b99"],
+Cell[56753, 1490, 614, 17, 88, "Code",ExpressionUUID->"2655a20d-e07d-4d57-bdf7-42ddd022a7c4"],
+Cell[57370, 1509, 733, 21, 70, "Code",ExpressionUUID->"55820e7d-8bb2-42cf-a4a8-68a1546afb97"],
+Cell[58106, 1532, 737, 21, 70, "Code",ExpressionUUID->"19c94856-d2b0-43b2-8884-d2f79e68b0e9"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[58880, 1558, 115, 0, 70, "Subsection",ExpressionUUID->"70592132-b555-42a6-9c2e-f6e6a2214fa0"],
+Cell[58998, 1560, 281, 6, 70, "Text",ExpressionUUID->"f64150b2-c5b2-4a00-9d46-c5c98a94c8ae"],
+Cell[59282, 1568, 3576, 93, 70, "Code",ExpressionUUID->"8f4621fd-c289-484e-adb2-fd7f37b41b5d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[62895, 1666, 148, 2, 70, "Subsection",ExpressionUUID->"acc0f768-daf9-4e44-868a-99c899693ede"],
+Cell[63046, 1670, 781, 13, 70, "Text",ExpressionUUID->"2033088e-f7f2-42b4-9b82-c433b0198057"],
+Cell[63830, 1685, 1408, 37, 70, "Code",ExpressionUUID->"7788e99a-2e98-4a6f-8090-67374513c4db"],
+Cell[65241, 1724, 307, 8, 70, "Code",ExpressionUUID->"f5cc6b31-79e4-4ade-b0db-0631ed3b18ee"],
+Cell[65551, 1734, 464, 12, 70, "Code",ExpressionUUID->"51164f17-f8d9-4077-9f01-113be1834114"],
+Cell[66018, 1748, 1132, 31, 70, "Code",ExpressionUUID->"9cb36f2f-87f4-4a8d-b105-7d2b5637ea51"],
+Cell[67153, 1781, 215, 3, 70, "Text",ExpressionUUID->"68def03e-b527-4f98-b52a-5107b68ba235"],
+Cell[67371, 1786, 10601, 288, 842, "Code",ExpressionUUID->"25ea1ff6-d5bd-484b-a7b2-773732ac2c06"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[78009, 2079, 184, 3, 53, "Subsection",ExpressionUUID->"0a5f7094-909f-4707-9785-fce84570dcf7"],
+Cell[CellGroupData[{
+Cell[78218, 2086, 119, 0, 43, "Subsubsection",ExpressionUUID->"6fd1f146-3bfe-471f-aaeb-753b275dcc41"],
+Cell[78340, 2088, 319, 5, 55, "Text",ExpressionUUID->"16533c44-3b69-4d10-981e-f1c63b462af2"],
+Cell[78662, 2095, 2471, 66, 51, "Code",ExpressionUUID->"7e2aba37-bfe2-4806-83a9-7b0725e228e6"],
+Cell[81136, 2163, 2262, 65, 51, "Code",ExpressionUUID->"a8bfa676-8cf6-4f6d-892a-8bbf93b0143d"],
+Cell[83401, 2230, 1258, 39, 69, "Code",ExpressionUUID->"0947937f-514c-4d2c-bad7-19891d1900e2"],
+Cell[84662, 2271, 238, 4, 33, "Text",ExpressionUUID->"4ea4b42d-919b-43d8-8bbb-987c740f16ff"],
+Cell[84903, 2277, 703, 23, 131, "Code",ExpressionUUID->"2c669109-677c-4447-a7ba-967626303897"],
+Cell[85609, 2302, 202, 4, 51, "Code",ExpressionUUID->"64abb014-5350-48b4-8916-1d9c6e53109e"],
+Cell[85814, 2308, 201, 4, 51, "Code",ExpressionUUID->"d269f762-3abf-4d44-a81f-a6a53a947a45"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[86052, 2317, 116, 0, 43, "Subsubsection",ExpressionUUID->"932867ab-87b3-4537-a7ae-d4d853463b33"],
+Cell[86171, 2319, 1785, 49, 164, "Code",ExpressionUUID->"3208e47b-e462-4b6e-95b1-3748a9442b43"],
+Cell[87959, 2370, 2368, 77, 206, "Code",ExpressionUUID->"3a9d2436-6412-4ee9-9ba9-28e409e4eeb5"],
+Cell[90330, 2449, 458, 6, 55, "Text",ExpressionUUID->"6b21cf8c-63e2-4750-bb1b-bda297b01373"],
+Cell[90791, 2457, 632, 18, 106, "Code",ExpressionUUID->"f7ed0c94-8c02-4d0b-b125-37396fb5beb6"],
+Cell[91426, 2477, 632, 18, 106, "Code",ExpressionUUID->"785d4426-0c9f-44b1-a9ad-a2d79d0b1e86"],
+Cell[92061, 2497, 662, 20, 106, "Code",ExpressionUUID->"2f3987f2-9ade-4a95-a472-43bbf8f1dde7"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

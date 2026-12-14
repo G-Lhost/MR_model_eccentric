@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Julia
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+/deps/build.log
+
+# Pipeline run output (checkpoint flags, per-run CSVs) -- reproducible by
+# running scripts/compute_homoclinic_in.jl, not source
+/results/
+*.flag
+
+# Local scratch/comparison files
+*_wolfram.csv
